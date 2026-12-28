@@ -384,7 +384,99 @@ function buildWorld(){
  buildLandmarks();
  /* المواقف */
  S.stops.forEach((st,ix)=>buildStop(st,ix));
+ buildStreetLife();
 }
+
+/* ---------------- حياة الشارع ---------------- */
+const SL={peds:[],bIM:null,hIM:null,lIM:null,tuk:[],sig:[],t:0};
+const _dm=new T.Object3D(),_m4=new T.Matrix4(),_m4b=new T.Matrix4(),_rx=new T.Matrix4(),_col=new T.Color();
+function buildStreetLife(){
+ SL.peds.length=0;SL.tuk.length=0;SL.sig.length=0;
+ /* --- ماشيين على الرصيف: 3 InstancedMesh لكل الناس --- */
+ const N=Math.max(24,Math.min(64,Math.floor(PATH.len/240)));
+ const bodyG=new T.BoxGeometry(.42,.72,.24),headG=new T.SphereGeometry(.15,8,7),legG=new T.BoxGeometry(.14,.6,.18);
+ const bIM=new T.InstancedMesh(bodyG,new T.MeshStandardMaterial({roughness:.86}),N);
+ const hIM=new T.InstancedMesh(headG,m('#c99a72',.82),N);
+ const lIM=new T.InstancedMesh(legG,m('#2b2f3a',.9),N*2);
+ bIM.instanceMatrix.setUsage(T.DynamicDrawUsage);hIM.instanceMatrix.setUsage(T.DynamicDrawUsage);lIM.instanceMatrix.setUsage(T.DynamicDrawUsage);
+ bIM.frustumCulled=false;hIM.frustumCulled=false;lIM.frustumCulled=false;
+ for(let i=0;i<N;i++){
+  const side=i%2?1:-1;
+  SL.peds.push({s:rnd(20,PATH.len-20),lat:side*rnd(8.6,12.5),v:rnd(.8,1.6)*(Math.random()<.5?1:-1),ph:rnd(0,6.3),sw:rnd(1.6,2.4)});
+  bIM.setColorAt(i,_col.set(pick(CLOTH)));
+ }
+ if(bIM.instanceColor)bIM.instanceColor.needsUpdate=true;
+ SL.bIM=bIM;SL.hIM=hIM;SL.lIM=lIM;SL.pedN=N;
+ sc.add(bIM);sc.add(hIM);sc.add(lIM);mark(bIM);mark(hIM);mark(lIM);
+ /* --- أكشاك على الرصيف --- */
+ for(let s=180;s<PATH.len-180;s+=rnd(280,460)){
+  const side=Math.random()<.5?1:-1,a=at(s),lat=side*7.6;
+  const w0=world(s,lat,0),g=new T.Group();
+  g.position.set(w0.x,0,w0.z);g.rotation.y=Math.PI/2-a.h;
+  box(2.4,2.1,2.2,pick(['#e8e4d8','#d8d2c4','#c9d8e0']),0,1.05,0,g);
+  box(2.6,.12,2.4,pick(['#c0392b','#2f7fe0','#2f7a4a']),0,2.16,0,g);
+  const tx=signTex(pick(['بقالة','كشك','سجاير','مياه','فول وطعمية']),'#f4f1e8','#1d3b6b');
+  const pl=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshBasicMaterial({map:tx}));
+  pl.position.set(0,1.72,-1.12);pl.rotation.y=Math.PI;g.add(pl);
+  g.userData.world=1;sc.add(g);
+ }
+ /* --- توك توك --- */
+ const tukCols=['#e8b93a','#2f7a4a','#c0392b'];
+ for(let i=0;i<4;i++){
+  const g=new T.Group();
+  box(1.3,.8,2.2,pick(tukCols),0,.62,0,g);
+  box(1.2,.6,1.0,'#1c1f24',0,1.25,-.35,g);
+  box(1.36,.12,2.3,'#141618',0,1.6,0,g);
+  for(const sx of[-1,1]){const w=new T.Mesh(new T.CylinderGeometry(.28,.28,.16,10),m('#17181b',.95));w.rotation.z=Math.PI/2;w.position.set(sx*.7,.3,.8);g.add(w)}
+  const w2=new T.Mesh(new T.CylinderGeometry(.28,.28,.16,10),m('#17181b',.95));w2.rotation.z=Math.PI/2;w2.position.set(0,.3,-.9);g.add(w2);
+  g.userData.world=0;sc.add(g);
+  SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-6.2,6.2]),v:rnd(7,12)});
+ }
+ /* --- إشارات مرور عند المواقف --- */
+ for(const st of S.stops){
+  const a=at(st.s),side=st.lat>0?1:-1,lat=side*6.6;
+  const g=new T.Group(),w0=world(st.s,lat,0);
+  g.position.set(w0.x,0,w0.z);g.rotation.y=Math.PI/2-a.h;
+  box(.18,4.2,.18,'#3a3f46',0,2.1,0,g);
+  const headMat=new T.MeshStandardMaterial({color:'#1b1e22',emissive:new T.Color('#22cc44'),emissiveIntensity:.9,roughness:.6});
+  box(.36,1.0,.28,headMat,0,4.0,0,g);
+  g.userData.world=1;sc.add(g);
+  SL.sig.push({m:headMat,t:rnd(0,8)});
+ }
+}
+function streetLifeStep(dt){
+ SL.t+=dt;
+ const px=S.s;
+ for(let i=0;i<SL.pedN;i++){
+  const p=SL.peds[i];
+  p.s+=p.v*dt;
+  if(p.s>PATH.len-15){p.s=15}if(p.s<15){p.s=PATH.len-15}
+  if(Math.abs(p.s-px)>170){ /* بعيد: مفيش تحديث للماتريكس */ continue }
+  const w=world(p.s,p.lat,0);
+  _dm.position.set(w.x,0,w.z);_dm.rotation.set(0,Math.PI-at(p.s).h+(p.v<0?0:Math.PI),0);
+  _dm.updateMatrix();
+  _m4.makeTranslation(0,1.05,0);_m4b.multiplyMatrices(_dm.matrix,_m4);SL.bIM.setMatrixAt(i,_m4b);
+  _m4.makeTranslation(0,1.57,0);_m4b.multiplyMatrices(_dm.matrix,_m4);SL.hIM.setMatrixAt(i,_m4b);
+  const sw=Math.sin(SL.t*p.sw*3+p.ph)*.5;
+  for(let k=0;k<2;k++){
+   const off=k?.11:-.11,sg=sw*(k?-1:1);
+   _m4.makeTranslation(off,.34,0);_rx.makeRotationX(sg);_m4.multiply(_rx);
+   _m4b.multiplyMatrices(_dm.matrix,_m4);SL.lIM.setMatrixAt(i*2+k,_m4b);
+  }
+ }
+ SL.bIM.instanceMatrix.needsUpdate=true;SL.hIM.instanceMatrix.needsUpdate=true;SL.lIM.instanceMatrix.needsUpdate=true;
+ for(const t of SL.tuk){
+  t.s+=t.v*dt;
+  if(t.s>PATH.len-40)t.s=40;
+  const w=world(t.s,t.lat,0);t.m.position.set(w.x,0,w.z);t.m.rotation.y=Math.PI-at(t.s).h;
+ }
+ for(const s of SL.sig){
+  s.t+=dt;
+  const ph=Math.floor((s.t%9)/3);
+  s.m.emissive.set(ph===0?'#22cc44':ph===1?'#e8b93a':'#e04b2a');
+ }
+}
+
 function buildStop(st,ix){
  const g=new T.Group(),a=at(st.s),nx=Math.cos(a.h),nz=Math.sin(a.h);
  g.position.set(a.x,0,a.z);g.rotation.y=Math.PI/2-a.h;
@@ -513,6 +605,23 @@ function buildBus(){
  /* كشاف ليلي */
  const sp=new T.SpotLight(0xffe9b8,0,70,.72,.5,1.1);sp.position.set(0,1.0,L/2-.2);sp.target.position.set(0,0,L/2+16);
  bus.add(sp);bus.add(sp.target);busParts.light=sp;
+
+ /* ---- تفاصيل داخلية ---- */
+ const inMat=m('#3a3f46',.8);
+ box(W*.86,.1,.5,inMat,0,1.28,L*.42,bus);                 /* تابلوه */
+ box(.5,.34,.06,m('#14181d',.7),W*.16,1.42,L*.40,bus);    /* عدادات */
+ const mir=new T.Mesh(new T.PlaneGeometry(.42,.16),m('#20262d',.4));mir.position.set(-W*.14,1.62,L*.40);mir.rotation.y=.25;bus.add(mir);
+ for(const sx of[-1,1]){                                  /* ستارة على الشباك */
+  const cur=new T.Mesh(new T.PlaneGeometry(.9,.42),new T.MeshStandardMaterial({color:'#d9cfae',roughness:.95,side:T.DoubleSide}));
+  cur.position.set(sx*(W/2-.06),1.62,L*.30);cur.rotation.y=sx>0?Math.PI/2:-Math.PI/2;bus.add(cur);
+ }
+ busParts.seated=[];
+ for(let i=0;i<5;i++){                                    /* راكبين قاعدين */
+  const x=(i%2?1:-1)*(W*.26),z=L*.30-i*.62;
+  const hd2=new T.Mesh(new T.SphereGeometry(.135,8,7),m(i%3?'#c99a72':'#d8b08c',.8));hd2.position.set(x,1.60,z);bus.add(hd2);
+  box(.4,.5,.22,pick(CLOTH),x,1.28,z,bus);
+  busParts.seated.push(hd2);
+ }
  bus.userData.world=0;sc.add(bus);
  busParts.body=bus;
 }
@@ -1165,6 +1274,7 @@ function frame(ts){
   S.steer=(K.R?1:0)-(K.L?1:0);
   driveStep(dt);
   trafficStep(dt);
+  streetLifeStep(dt);
   stopStep(dt);
   S.time-=dt;
   if(S.time<=0&&!S.late){S.late=true;say('الوقت المستهدف خلص. كمّل عادي بس من غير بونص سرعة')}
