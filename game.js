@@ -70,6 +70,8 @@ function initGL(){
  sun=new T.DirectionalLight(0xfff3d6,1.15);sun.position.set(-60,90,40);sc.add(sun);
  const amb=new T.AmbientLight(0xffffff,.28);sc.add(amb);
  GL.hemi=hemi;GL.sun=sun;GL.amb=amb;
+ const gnd=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshBasicMaterial({color:'#d6d0b4'}));
+ gnd.rotation.x=-Math.PI/2;gnd.position.y=-0.09;sc.add(gnd);GL.gnd=gnd;
  resize();
 }
 function resize(){if(!ren)return;const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -582,11 +584,13 @@ function applyNight(on){
   sc.background=new T.Color('#0a1020');sc.fog.color.set('#0a1020');
   GL.hemi.intensity=.34;GL.sun.intensity=.22;GL.amb.intensity=.16;
   GL.sun.color.set('#9fb6d8');
+  if(GL.gnd)GL.gnd.material.color.set('#1d232c');
   if(bus)bus.children.forEach(c=>{if(c.material&&c.material.color&&c.material.color.getHex()===0x243040)c.material.emissive=new T.Color('#0b1a2a')});
  }else{
   sc.background=new T.Color('#bfd7e8');sc.fog.color.set('#bfd7e8');
   GL.hemi.intensity=1.05;GL.sun.intensity=1.15;GL.amb.intensity=.28;
   GL.sun.color.set('#fff3d6');
+  if(GL.gnd)GL.gnd.material.color.set('#d6d0b4');
  }
  G.night=on?1:0;save();
  $('bnight').textContent=on?'☀️':'🌙';
