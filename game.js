@@ -657,7 +657,7 @@ function initMap(){
    m.bindPopup('<b>موقف '+s2.n+'</b><br>'+(i<4?'على الخط الرئيسي':'محطة إضافية'));
   });
   const hint=$('mapHint');if(hint)hint.remove();
-  setTimeout(()=>MAP.invalidateSize(),300);
+  setTimeout(()=>MAP.invalidateSize(),250);setTimeout(()=>MAP.invalidateSize(),900);
  }catch(e){const hint=$('mapHint');if(hint)hint.textContent='الخريطة مش راضية تفتح، جرّب تاني'}
 }
 function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');$(id).classList.add('on');if(id==='sheetShop')renderShop();if(id==='sheetCars')renderCars();if(id==='sheetTop')renderTop();if(id==='sheetMap')initMap();}
