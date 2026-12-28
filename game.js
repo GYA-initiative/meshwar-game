@@ -59,8 +59,9 @@ let sc,cam,ren,hemi,sun,fogC,roadMat,dashMesh,lampMesh,treeMesh,bldMesh,canopy=[
 const GL={};
 function initGL(){
  const cv=$('gl');
- ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
- ren.setPixelRatio(Math.min(devicePixelRatio||1,(('ontouchstart' in window)||innerWidth<700)?1.5:2));
+ const MOB=(('ontouchstart' in window)||innerWidth<760);
+ ren=new T.WebGLRenderer({canvas:cv,antialias:!MOB,powerPreference:'high-performance'});
+ ren.setPixelRatio(MOB?1:Math.min(devicePixelRatio||1,2));
  ren.shadowMap.enabled=false;
  sc=new T.Scene();
  sc.background=new T.Color('#bfd7e8');
@@ -123,7 +124,7 @@ function wallConcrete(x,w,h,c1){
 function facadeTex(kind){
  const pal=[['#cbb59a','#b79b7e','#8d6a4f'],['#cfc7ba','#b9b0a2','#a89c8b'],['#b98a6d','#a06e52','#c9a48a'],
             ['#d6cdbd','#c2b7a3','#9a8f7c'],['#a89e8f','#8f8577','#c0b6a5'],['#d3b9a0','#bb9b7e','#8a6b52']][kind%6];
- return canvasTex(512,1024,(x,w,h)=>{
+ return canvasTex(512,512,(x,w,h)=>{
   if(kind%3===0)wallBricks(x,w,h,pal[0],pal[1],'#8b8071');
   else wallConcrete(x,w,h,pal[0]);
   /* فواصل الأدوار */
@@ -304,7 +305,7 @@ function buildWorld(){
   o3.position.set(px,5.1,pz);o3.rotation.set(0,Math.random()*6,0);o3.updateMatrix();lv.setMatrixAt(i,o3.matrix);}
  sc.add(mark(tr));sc.add(mark(lv));
  /* العمارات */
- const nB=Math.floor(total/32);
+ const nB=Math.floor(total/48);
  const blds=[];
  for(let i=0;i<nB*2;i++){
   const s2=(i>>1)*30+8,side=i%2?1:-1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
@@ -379,6 +380,8 @@ function buildWorld(){
  }
  const wg2=new T.BufferGeometry();wg2.setAttribute('position',new T.Float32BufferAttribute(wirePts,3));
  sc.add(mark(new T.LineSegments(wg2,new T.LineBasicMaterial({color:'#2b2f33',transparent:true,opacity:.7}))));
+ /* معالم حقيقية على الطريق */
+ buildLandmarks();
  /* المواقف */
  S.stops.forEach((st,ix)=>buildStop(st,ix));
 }
@@ -513,6 +516,55 @@ function buildBus(){
  bus.userData.world=0;sc.add(bus);
  busParts.body=bus;
 }
+
+/* ---------------- معالم الطريق ---------------- */
+const LANDMARKS=[
+ {p:.05,n:'مول العرب',side:1,w:52,h:15,d:34,c:'#e8e2d6',c2:'#2f7fe0',kind:'mall'},
+ {p:.15,n:'دريم بارك',side:-1,w:34,h:13,d:30,c:'#f0e6d2',c2:'#c0392b',kind:'park'},
+ {p:.26,n:'هايبر وان',side:1,w:44,h:12,d:28,c:'#f4f4f0',c2:'#2f7fe0',kind:'mall'},
+ {p:.40,n:'جامعة النيل',side:-1,w:40,h:17,d:26,c:'#efe9dd',c2:'#1d6b4f',kind:'campus'},
+ {p:.55,n:'كارفور المعادي',side:1,w:46,h:12,d:30,c:'#f2f2ee',c2:'#c0392b',kind:'mall'},
+ {p:.70,n:'مدينتي',side:-1,w:32,h:19,d:26,c:'#e9e3d6',c2:'#e8c53a',kind:'gate'},
+ {p:.85,n:'الجامعة الأمريكية',side:1,w:38,h:15,d:28,c:'#efe7d8',c2:'#12407a',kind:'campus'}
+];
+function buildLandmarks(){
+ const total=PATH.len;
+ for(const L of LANDMARKS){
+  const s2=Math.round(total*L.p),a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
+  const lat=L.side*(58+L.w*.4);
+  const g=new T.Group();
+  g.position.set(a.x+nx*lat,0,a.z+nz*lat);
+  g.rotation.y=Math.PI/2-a.h+(L.side>0?Math.PI:0);
+  const H=L.h,W=L.w,D=L.d;
+  box(W,H,D,m(L.c,.9),0,H/2,0,g);
+  box(W*1.02,H*.28,D*1.02,m('#2a3442',.5,.4),0,H*.52,0,g);   /* شريط زجاج */
+  box(W*.5,H*.22,D*.5,m(L.c2,.7),0,H+ H*.11,0,g);              /* بلكونة سقف */
+  if(L.kind==='park'){
+   const dome=new T.Mesh(new T.SphereGeometry(D*.42,12,8,0,Math.PI*2,0,Math.PI/2),m(L.c2,.7));
+   dome.position.set(0,H,0);g.add(dome);
+   box(4,H*1.3,4,m('#d8d2c4',.9),W*.32,H*.65,0,g);
+  }else if(L.kind==='gate'){
+   for(const sx of[-1,1])box(6,H*1.25,6,m(L.c2,.8),sx*W*.36,H*.62,0,g);
+   box(W*.8,3,4,m(L.c2,.8),0,H*1.1,0,g);
+  }else if(L.kind==='campus'){
+   for(let i=0;i<4;i++)box(3,H*.9,3,m('#ded7c8',.9),-W*.36+i*W*.24,H*.45,D*.55,g);
+   box(W*.9,H*.12,D*.3,m('#cfc7b6',.9),0,H*.98,0,g);
+  }else{
+   box(W*.35,H*1.15,D*.6,m(L.c2,.75),W*.22,H*.57,0,g);
+  }
+  /* لافتة الاسم */
+  const tx=canvasTex(512,128,(x,w,h)=>{
+   x.fillStyle='#0b111c';x.fillRect(0,0,w,h);
+   x.strokeStyle=L.c2;x.lineWidth=8;x.strokeRect(6,6,w-12,h-12);
+   x.fillStyle='#fff';x.font='bold 62px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+   x.fillText(L.n,w/2,h/2+3);
+  });
+  const sg=new T.Mesh(new T.PlaneGeometry(Math.min(W*.9,26),6.5),new T.MeshBasicMaterial({map:tx}));
+  sg.position.set(0,H+7.5,D*.5+.3);g.add(sg);
+  g.userData.world=1;sc.add(g);
+ }
+}
+
 /* ---------------- شخص ---------------- */
 const CLOTH=['#2b3a55','#4a2b2b','#2f4a3a','#5a4a2b','#3a3a3a','#6b2f4a','#274a63','#4a3a63','#1f4a44'];
 function person(f){
@@ -910,21 +962,24 @@ function say(m){$('say').textContent=m;$('say').classList.add('on');sayT=2.2}
 function showTalk(m,hot){$('talk').textContent=m;$('talk').classList.toggle('hot',!!hot);$('talk').classList.add('on');talkT=2.6}
 /* ---------------- الكاميرا ---------------- */
 const camPos=new T.Vector3(),lookPos=new T.Vector3();
+const _p=new T.Vector3(),_fwd=new T.Vector3(),_tgt=new T.Vector3(),_look=new T.Vector3(),_shv=new T.Vector3();
 function cameraStep(dt,instant){
- const p=world(S.s,S.lat,0),hd=at(S.s).h+S.h;
- const fwd=new T.Vector3(Math.sin(hd),0,-Math.cos(hd));
+ const p=world(S.s,S.lat,0);_p.copy(p);
+ const hd=at(S.s).h+S.h;
+ _fwd.set(Math.sin(hd),0,-Math.cos(hd));
  const back=view===0?9.2:view===1?15:0.4;
  const up=view===0?3.9:view===1?7.4:1.85;
- const tgt=new T.Vector3(p.x-fwd.x*back,up,p.z-fwd.z*back);
+ _tgt.set(_p.x-_fwd.x*back,up,_p.z-_fwd.z*back);
  if(intro){
-  const a=S.clk*.35;tgt.set(p.x+Math.sin(a)*16,9+Math.sin(a*.7)*2,p.z+Math.cos(a)*16);
+  const a=S.clk*.35;_tgt.set(_p.x+Math.sin(a)*16,9+Math.sin(a*.7)*2,_p.z+Math.cos(a)*16);
  }
  const k=instant?1:1-Math.exp(-dt*(intro?2:7));
- camPos.lerp(tgt,k);
+ camPos.lerp(_tgt,k);
  const sh=S.shake*G.shake;
- cam.position.copy(camPos).add(new T.Vector3(rnd(-1,1)*sh,rnd(-1,1)*sh*.7,0));
- const look=new T.Vector3(p.x+fwd.x*(intro?0:12),1.4,p.z+fwd.z*(intro?0:12));
- lookPos.lerp(look,instant?1:1-Math.exp(-dt*8));
+ _shv.set(rnd(-1,1)*sh,rnd(-1,1)*sh*.7,0);
+ cam.position.copy(camPos).add(_shv);
+ _look.set(_p.x+_fwd.x*(intro?0:12),1.4,_p.z+_fwd.z*(intro?0:12));
+ lookPos.lerp(_look,instant?1:1-Math.exp(-dt*8));
  cam.lookAt(lookPos);
  S.shake=Math.max(0,S.shake-dt*.9);
 }
@@ -1077,10 +1132,13 @@ function renderTop(){
  });
 }
 /* ---------------- الحلقة الرئيسية ---------------- */
-let last=0,menuA=0;
+let last=0,menuA=0,fpsT=0,fpsN=0;
 function frame(ts){
  requestAnimationFrame(frame);
  const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
+ fpsN++;
+ if(!fpsT)fpsT=ts;
+ if(ts-fpsT>=500){const f=Math.round(fpsN*1000/(ts-fpsT));fpsN=0;fpsT=ts;const el=document.getElementById('fps');if(el)el.textContent=f+' fps'}
  if(!run){
   /* خلفية القائمة */
   menuA+=dt*.12;
