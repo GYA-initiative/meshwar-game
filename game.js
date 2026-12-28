@@ -65,13 +65,13 @@ function initGL(){
  sc=new T.Scene();
  sc.background=new T.Color('#bfd7e8');
  fogC=new T.Color('#bfd7e8');sc.fog=new T.Fog(fogC,120,520);
- cam=new T.PerspectiveCamera(62,1,0.3,1400);
+ cam=new T.PerspectiveCamera(62,1,0.6,1600);
  hemi=new T.HemisphereLight(0xdfefff,0x5a5f52,.95);sc.add(hemi);
  sun=new T.DirectionalLight(0xfff3d6,1.4);sun.position.set(-60,90,40);sc.add(sun);
  const amb=new T.AmbientLight(0xffffff,.22);sc.add(amb);
  GL.hemi=hemi;GL.sun=sun;GL.amb=amb;
  const gnd=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshBasicMaterial({color:'#d6d0b4'}));
- gnd.rotation.x=-Math.PI/2;gnd.position.y=-0.09;sc.add(gnd);GL.gnd=gnd;
+ gnd.rotation.x=-Math.PI/2;gnd.position.y=-1.4;sc.add(gnd);GL.gnd=gnd;
  resize();
 }
 function resize(){if(!ren)return;const w=innerWidth,h=innerHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
@@ -171,7 +171,7 @@ function buildWorld(){
  /* أرضية واسعة تحت كل حاجة */
  {const gp=[],gi=[];
   for(let i=0;i<=seg;i++){const s2=i*8,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
-   gp.push(a.x-nx*70,-0.08,a.z-nz*70, a.x+nx*70,-0.08,a.z+nz*70);
+   gp.push(a.x-nx*70,-0.45,a.z-nz*70, a.x+nx*70,-0.45,a.z+nz*70);
    if(i<seg){const b=i*2;gi.push(b,b+1,b+2,b+1,b+3,b+2)}}
   const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));gg.setIndex(gi);gg.computeVertexNormals();
   sc.add(mark(new T.Mesh(gg,m('#8d8f6e',1))));}
