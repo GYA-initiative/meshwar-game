@@ -66,9 +66,9 @@ function initGL(){
  sc.background=new T.Color('#bfd7e8');
  fogC=new T.Color('#bfd7e8');sc.fog=new T.Fog(fogC,120,520);
  cam=new T.PerspectiveCamera(62,1,0.3,1400);
- hemi=new T.HemisphereLight(0xdfefff,0x5a5f52,1.05);sc.add(hemi);
- sun=new T.DirectionalLight(0xfff3d6,1.15);sun.position.set(-60,90,40);sc.add(sun);
- const amb=new T.AmbientLight(0xffffff,.28);sc.add(amb);
+ hemi=new T.HemisphereLight(0xdfefff,0x5a5f52,.95);sc.add(hemi);
+ sun=new T.DirectionalLight(0xfff3d6,1.4);sun.position.set(-60,90,40);sc.add(sun);
+ const amb=new T.AmbientLight(0xffffff,.22);sc.add(amb);
  GL.hemi=hemi;GL.sun=sun;GL.amb=amb;
  const gnd=new T.Mesh(new T.PlaneGeometry(9000,9000),new T.MeshBasicMaterial({color:'#d6d0b4'}));
  gnd.rotation.x=-Math.PI/2;gnd.position.y=-0.09;sc.add(gnd);GL.gnd=gnd;
@@ -227,7 +227,8 @@ function buildWorld(){
  blds.forEach((b,i)=>{
   const k=i%3;ob.position.set(b.x,b.h/2,b.z);ob.rotation.set(0,b.rot,0);ob.scale.set(b.w,b.h,b.d);ob.updateMatrix();
   bm[k].setMatrixAt(bcnt[k],ob.matrix);
-  colr.setHSL(.09+Math.random()*.05,.1+Math.random()*.12,.62+Math.random()*.14);
+  const hue=pick([.09,.08,.1,.06,.02,.55,.58,.12]);
+  colr.setHSL(hue,.06+Math.random()*.14,.6+Math.random()*.18);
   bm[k].setColorAt(bcnt[k],colr);bcnt[k]++;
  });
  bm.forEach((m2,i)=>{m2.count=bcnt[i];sc.add(mark(m2))});
@@ -370,12 +371,13 @@ function buildBus(){
  box(W*.72,.05,.06,bodyMat,0,1.14,-L/2+.02,bus);
  box(W*.98,.36,.1,bodyMat,0,.64,-L/2+.03,bus);
  for(const sx of[-1,1]){
-  const tl=box(.24,.46,.07,lampR,sx*W*.36,.86,-L/2-.02,bus);
+  const tl=box(.22,.5,.08,lampR,sx*W*.37,.88,-L/2-.02,bus);
   busParts['tl'+(sx>0?'R':'L')]=tl;
-  box(.28,.5,.03,chrome,sx*W*.36,.86,-L/2-.055,bus);
-  box(.1,.06,.03,'#ff8c7a',sx*W*.36,.6,-L/2-.06,bus);
+  box(.26,.56,.04,'#2b3138',sx*W*.37,.88,-L/2-.06,bus);
+  box(.08,.1,.03,'#ffd9a0',sx*W*.37,.56,-L/2-.07,bus);
  }
  box(.5,.13,.05,'#e9e9e0',0,.62,-L/2-.06,bus);            /* نمرة */
+ box(W*.62,.1,.04,'#f4f1e8',0,1.62,-L/2-.05,bus);
  box(.06,.05,.02,'#333',0,.62,-L/2-.085,bus);
  box(W*.98,.2,.16,greyMat,0,.42,-L/2-.02,bus);
  box(.1,.08,.08,'#3b4149',W*.33,.36,-L/2-.04,bus);
@@ -797,7 +799,7 @@ function applyNight(on){
   if(bus)bus.children.forEach(c=>{if(c.material&&c.material.color&&c.material.color.getHex()===0x243040)c.material.emissive=new T.Color('#0b1a2a')});
  }else{
   sc.background=new T.Color('#bfd7e8');sc.fog.color.set('#bfd7e8');
-  GL.hemi.intensity=1.05;GL.sun.intensity=1.15;GL.amb.intensity=.28;
+  GL.hemi.intensity=.95;GL.sun.intensity=1.4;GL.amb.intensity=.22;
   GL.sun.color.set('#fff3d6');
   if(GL.gnd)GL.gnd.material.color.set('#d6d0b4');
   if(busParts.light)busParts.light.intensity=0;
