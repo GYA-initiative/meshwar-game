@@ -741,7 +741,7 @@ function boot(){
  initGL();
  buildPath(16000);
  S.stops=[{s:150,name:'الحصري',ix:0},{s:3200,name:'جهينة',ix:1},{s:6200,name:'غطاطي',ix:2},{s:9200,name:'هايبر وان',ix:3},{s:12500,name:'دريم لاند',ix:4},{s:15600,name:'مول العرب',ix:5}];
- buildWorld();buildBus();makeHoles(total);S.done=-1;S.offSaid=0;
+ buildWorld();buildBus();
  applyNight(!!G.night);
  tch=matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&!matchMedia('(pointer:fine)').matches);
  if(tch)document.body.classList.add('tch');
