@@ -320,8 +320,9 @@ function buildWorld(){
    o3.position.set(px+(Math.random()-.5)*1.1,5.0+k*.85,pz+(Math.random()-.5)*1.1);
    o3.rotation.set(Math.random()*6,Math.random()*6,0);o3.scale.set(sc2,sc2*.85,sc2);o3.updateMatrix();
    lv.setMatrixAt(i*3+k,o3.matrix);
-  }}
- lv.count=nT*3;tr.castShadow=true;lv.castShadow=true;tr.receiveShadow=true;lv.receiveShadow=true;blobAdd(px,pz,2.6);
+  }
+  blobAdd(px,pz,2.6);}
+ lv.count=nT*3;tr.castShadow=true;lv.castShadow=true;tr.receiveShadow=true;lv.receiveShadow=true;
  sc.add(mark(tr));sc.add(mark(lv));
  /* العمارات */
  const nB=Math.floor(total/48);
