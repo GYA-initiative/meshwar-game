@@ -307,8 +307,9 @@ function buildWorld(){
  /* العمارات */
  const nB=Math.floor(total/48);
  const blds=[];
- for(let i=0;i<nB*2;i++){
-  const s2=(i>>1)*30+8,side=i%2?1:-1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
+ const bList=[];for(let s2=8;s2<total-8;s2+=30){bList.push([s2,-1]);bList.push([s2,1])}
+ for(let i=0;i<bList.length;i++){
+  const s2=bList[i][0],side=bList[i][1],a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
   const w=9+Math.random()*9,h=10+Math.random()*22,d=9+Math.random()*8;
   /* أقرب وش للمبنى لازم يكون بره الطريق والرصيف (>=14 من نص الطريق) */
   const rot=a.h+(Math.random()-.5)*.25;
