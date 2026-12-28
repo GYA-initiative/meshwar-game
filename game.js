@@ -219,7 +219,7 @@ function buildWorld(){
   o3.position.set(px,5.1,pz);o3.rotation.set(0,Math.random()*6,0);o3.updateMatrix();lv.setMatrixAt(i,o3.matrix);}
  sc.add(mark(tr));sc.add(mark(lv));
  /* العمارات */
- const nB=Math.floor(total/42);
+ const nB=Math.floor(total/32);
  const blds=[];
  for(let i=0;i<nB*2;i++){
   const s2=(i>>1)*30+8,side=i%2?1:-1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
