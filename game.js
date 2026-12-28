@@ -216,9 +216,11 @@ function facadeTex(kind){
 }
 function asphaltTex(){
  return canvasTex(256,256,(x,w,h)=>{
-  grain(x,w,h,5200,'#3c4147');
-  for(let i=0;i<40;i++){x.fillStyle='rgba(0,0,0,'+(Math.random()*.12).toFixed(2)+')';
-   x.beginPath();x.ellipse(Math.random()*w,Math.random()*h,6+Math.random()*26,4+Math.random()*16,Math.random()*3,0,7);x.fill()}
+  grain(x,w,h,5200,'#2f343a');
+  for(let i=0;i<26;i++){x.fillStyle='rgba(0,0,0,'+(Math.random()*.06).toFixed(2)+')';
+   x.beginPath();x.ellipse(Math.random()*w,Math.random()*h,4+Math.random()*12,3+Math.random()*8,Math.random()*3,0,7);x.fill()}
+  for(let i=0;i<600;i++){x.fillStyle='rgba(255,255,255,'+(Math.random()*.06).toFixed(3)+')';
+   x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}
   for(let i=0;i<9;i++){x.strokeStyle='rgba(20,20,20,.35)';x.lineWidth=1+Math.random();
    x.beginPath();let px=Math.random()*w,py=Math.random()*h;x.moveTo(px,py);
    for(let k=0;k<3;k++){px+=(Math.random()-.5)*60;py+=(Math.random()-.5)*60;x.lineTo(px,py)}x.stroke()}
@@ -249,7 +251,7 @@ function buildWorld(){
  rg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  rg.setIndex(idx);rg.computeVertexNormals();
  const atex=asphaltTex();atex.wrapS=atex.wrapT=T.RepeatWrapping;
- roadMat=new T.MeshStandardMaterial({map:atex,color:'#ffffff',roughness:.96});
+ roadMat=new T.MeshStandardMaterial({map:atex,color:'#b9bcc0',roughness:.96});
  sc.add(mark(new T.Mesh(rg,roadMat)));
  /* أرضية واسعة تحت كل حاجة */
  {const gp=[],gi=[];
@@ -310,7 +312,7 @@ function buildWorld(){
   blds.push({x:a.x+nx*lat,z:a.z+nz*lat,w,h,d,rot:a.h+Math.random()*.25,lat,side,a,nx,nz,s2});
  }
  const fMats=[0,1,2,3,4,5].map(k=>new T.MeshStandardMaterial({map:facadeTex(k),roughness:.94}));
- const farMat=new T.MeshStandardMaterial({color:'#c4b9a6',roughness:.95});
+ const farMat=new T.MeshStandardMaterial({map:facadeTex(1),color:'#d8d2c6',roughness:.95});
  const bGeo=new T.BoxGeometry(1,1,1);const ob=new T.Object3D();
  const nearB=blds.filter(b=>Math.abs(b.lat)<27),farB=blds.filter(b=>Math.abs(b.lat)>=27);
  const bm=fMats.map(m2=>new T.InstancedMesh(bGeo,m2,nearB.length));
