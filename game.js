@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0];
 const T=THREE;
 /* ---------------- الحفظ ---------------- */
-const DEF={un:'',w:0,x:0,e:0,br:0,ty:0,se:0,dm:0,night:0,snd:1,sen:1.3,shake:1,car:0,own:[1,0,0],best:{},laps:[]};
+const DEF={un:'السواق',w:0,x:0,e:0,br:0,ty:0,se:0,dm:0,night:0,snd:1,sen:1.3,shake:1,car:0,own:[1,0,0],best:{},laps:[]};
 let G=JSON.parse(JSON.stringify(DEF));
 try{const o=JSON.parse(localStorage.getItem('meshwar'));if(o&&typeof o==='object')Object.assign(G,o)}catch(e){}
 G.own=[1,G.own[1]?1:0,G.own[2]?1:0];
@@ -641,7 +641,26 @@ function refreshMenu(){
  $('bnight').textContent=G.night?'☀️':'🌙';
  $('online').textContent=280+Math.floor(Math.random()*60);
 }
-function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');$(id).classList.add('on');if(id==='sheetShop')renderShop();if(id==='sheetCars')renderCars();if(id==='sheetTop')renderTop();}
+let MAP=null;
+const MAPSTOPS=[{n:'الحصري',p:[30.0205,30.9735]},{n:'جهينة',p:[30.0148,30.9442]},{n:'غطاطي',p:[30.0102,30.9185]},{n:'هايبر وان',p:[30.0058,30.8962]},{n:'دريم لاند',p:[30.0002,30.8725]},{n:'مول العرب',p:[29.9965,30.8498]}];
+function initMap(){
+ if(MAP||!window.L)return;
+ const el=$('map');if(!el)return;
+ try{
+  MAP=L.map(el,{zoomControl:true,scrollWheelZoom:true,dragging:true}).setView([30.0102,30.9245],13);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(MAP);
+  const line=MAPSTOPS.map(s2=>s2.p);
+  L.polyline(line,{color:'#111',weight:9,opacity:.35}).addTo(MAP);
+  L.polyline(line,{color:'#ffc21a',weight:5,opacity:1}).addTo(MAP);
+  MAPSTOPS.forEach((s2,i)=>{
+   const m=L.circleMarker(s2.p,{radius:i<4?9:7,color:'#0b111c',weight:3,fillColor:i<4?'#ffc21a':'#2f7fe0',fillOpacity:1}).addTo(MAP);
+   m.bindPopup('<b>موقف '+s2.n+'</b><br>'+(i<4?'على الخط الرئيسي':'محطة إضافية'));
+  });
+  const hint=$('mapHint');if(hint)hint.remove();
+  setTimeout(()=>MAP.invalidateSize(),300);
+ }catch(e){const hint=$('mapHint');if(hint)hint.textContent='الخريطة مش راضية تفتح، جرّب تاني'}
+}
+function openSheet(id){for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on');$(id).classList.add('on');if(id==='sheetShop')renderShop();if(id==='sheetCars')renderCars();if(id==='sheetTop')renderTop();if(id==='sheetMap')initMap();}
 function closeSheets(){for(const s of document.querySelectorAll('.sheet'))s.classList.remove('on')}
 const UPG=[{k:'x',ic:'🔥',n:'الشكمان',c:300,d:'الصوت والنار: ',f:l=>['الأصلي','رياضي','سبق','نار'][l]},
  {k:'e',ic:'⚙️',n:'الموتور',c:300,d:'من 0 لـ 100 في ',f:l=>Math.round((CR().vm/(CR().ac*(1+l*.07)))*3.6)+' ث'},
@@ -755,17 +774,9 @@ function boot(){
  bindTouch();refreshMenu();
  const bar=$('load').querySelector('.bar i');let pr=12;
  const iv=setInterval(()=>{pr=Math.min(100,pr+rnd(14,28));bar.style.width=pr+'%';if(pr>=100){clearInterval(iv);$('load').classList.add('hide')}},180);
- $('nameForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const v=$('nameI').value.trim();
-  if(!/^[a-zA-Z0-9_]{3,14}$/.test(v)){$('nameE').textContent='إنجليزي بس: من 3 لـ 14 حرف أو رقم، من غير مسافات';return}
-  G.un=v;save();$('name').classList.add('hide');refreshMenu();
-  audioInit();
- });
- $('bname').onclick=()=>{$('nameI').value=G.un||'';$('name').classList.remove('hide')};
  $('bset').onclick=()=>$('set').classList.add('on');
- $('setClose').onclick=()=>{$('set').classList.remove('on');G.sen=+$('setSen').value;G.snd=$('setSnd').checked?1:0;G.shake=$('setShake').checked?1:0;save();if(AU.master)AU.master.gain.value=G.snd?.85:0};
- $('setSen').value=G.sen;$('setSnd').checked=!!G.snd;$('setShake').checked=!!G.shake;
+ $('setClose').onclick=()=>{const sn=$('setName');if(sn){const v=sn.value.trim().replace(/[^A-Za-z0-9_]/g,'').slice(0,14);G.un=v||'السواق'}$('set').classList.remove('on');G.sen=+$('setSen').value;G.snd=$('setSnd').checked?1:0;G.shake=$('setShake').checked?1:0;save();if(AU.master)AU.master.gain.value=G.snd?.85:0};
+ $('setSen').value=G.sen;$('setSnd').checked=!!G.snd;$('setShake').checked=!!G.shake;const sn=$('setName');if(sn)sn.value=(G.un&&G.un!=='السواق')?G.un:'';
  $('bnight').onclick=()=>applyNight(!S.night);
  $('go').onclick=()=>startRun('p');
  $('goF').onclick=()=>startRun('free');
@@ -784,8 +795,6 @@ function boot(){
  addEventListener('orientationchange',()=>setTimeout(resize,200));
  const up=()=>document.body.classList.toggle('up',innerHeight>innerWidth&&tch&&run);
  addEventListener('resize',up);
- if(!G.un){$('name').classList.remove('hide');$('nameI').focus()}
- else $('name').classList.add('hide');
  requestAnimationFrame(frame);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
