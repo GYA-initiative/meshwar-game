@@ -96,6 +96,13 @@ function buildWorld(){
  rg.setIndex(idx);rg.computeVertexNormals();
  roadMat=new T.MeshStandardMaterial({color:'#3a3f45',roughness:.95});
  sc.add(mark(new T.Mesh(rg,roadMat)));
+ /* أرضية واسعة تحت كل حاجة */
+ {const gp=[],gi=[];
+  for(let i=0;i<=seg;i++){const s2=i*8,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
+   gp.push(a.x-nx*70,-0.08,a.z-nz*70, a.x+nx*70,-0.08,a.z+nz*70);
+   if(i<seg){const b=i*2;gi.push(b,b+1,b+2,b+1,b+3,b+2)}}
+  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));gg.setIndex(gi);gg.computeVertexNormals();
+  sc.add(mark(new T.Mesh(gg,m('#8d8f6e',1))));}
  /* الرصيف والحدود */
  for(const side of [-1,1]){
   const p2=[],i2=[];
