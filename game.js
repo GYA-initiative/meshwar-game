@@ -309,8 +309,13 @@ function buildWorld(){
  const blds=[];
  for(let i=0;i<nB*2;i++){
   const s2=(i>>1)*30+8,side=i%2?1:-1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
-  const lat=(16+Math.random()*16)*side,w=9+Math.random()*9,h=10+Math.random()*22,d=9+Math.random()*8;
-  blds.push({x:a.x+nx*lat,z:a.z+nz*lat,w,h,d,rot:a.h+Math.random()*.25,lat,side,a,nx,nz,s2});
+  const w=9+Math.random()*9,h=10+Math.random()*22,d=9+Math.random()*8;
+  /* أقرب وش للمبنى لازم يكون بره الطريق والرصيف (>=14 من نص الطريق) */
+  const rot=a.h+(Math.random()-.5)*.25;
+  const half=Math.abs(Math.cos(rot-a.h))*w*.5+Math.abs(Math.sin(rot-a.h))*d*.5;
+  const minLat=13.4+half;
+  const lat=Math.max(minLat,(16+Math.random()*16))*side;
+  blds.push({x:a.x+nx*lat,z:a.z+nz*lat,w,h,d,rot,lat,side,a,nx,nz,s2});
  }
  const fMats=[0,1,2,3,4,5].map(k=>new T.MeshStandardMaterial({map:facadeTex(k),roughness:.94}));
  const farMat=new T.MeshStandardMaterial({map:facadeTex(1),color:'#d8d2c6',roughness:.95});
@@ -387,6 +392,48 @@ function buildWorld(){
  buildStreetLife();
 }
 
+
+/* ---------------- دمج هندسة ملوّنة في ميش واحد ---------------- */
+function mergeColored(parts){
+ const pos=[],nor=[],col=[];const c=new T.Color();
+ for(const p of parts){
+  const g=p.g.index?p.g.toNonIndexed():p.g.clone();
+  g.applyMatrix4(p.m);
+  const pa=g.attributes.position.array,na=g.attributes.normal.array;
+  c.set(p.c);
+  for(let i=0;i<pa.length;i+=3){pos.push(pa[i],pa[i+1],pa[i+2]);nor.push(na[i],na[i+1],na[i+2]);col.push(c.r,c.g,c.b)}
+  g.dispose();
+ }
+ const g2=new T.BufferGeometry();
+ g2.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+ g2.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+ g2.setAttribute('color',new T.Float32BufferAttribute(col,3));
+ return g2;
+}
+const VCMAT=new T.MeshStandardMaterial({vertexColors:true,roughness:.9});
+const _pm=new T.Matrix4(),_pe=new T.Euler();
+function part(g,c,x,y,z,ry,rz){
+ const m4=new T.Matrix4();
+ _pe.set(0,ry||0,rz||0);m4.makeRotationFromEuler(_pe);m4.setPosition(x||0,y||0,z||0);
+ return {g,m:m4,c};
+}
+
+/* ---------------- فحص: مفيش حاجة واقفة في نص الطريق ---------------- */
+function auditRoad(){
+ const b3=new T.Box3(),bad=[];
+ const pts=[];
+ for(let ss=0;ss<PATH.len;ss+=4){const a=at(ss),nx=Math.cos(a.h),nz=Math.sin(a.h);
+  for(const l of[-7,0,7])pts.push(new T.Vector3(a.x+nx*l,.6,a.z+nz*l));}
+ for(const o of sc.children){
+  if(!o.userData.world||o.isInstancedMesh||!o.geometry)continue;
+  b3.setFromObject(o);
+  if(b3.max.y<1.2||b3.min.y>.5)continue;
+  let hit=0;
+  for(const p of pts){if(b3.containsPoint(p)){hit++;if(hit>2)break}}
+  if(hit>2)bad.push({y:+b3.min.y.toFixed(1),sz:[+(b3.max.x-b3.min.x).toFixed(1),+(b3.max.y-b3.min.y).toFixed(1),+(b3.max.z-b3.min.z).toFixed(1)],n:o.type});
+ }
+ return bad;
+}
 /* ---------------- حياة الشارع ---------------- */
 const SL={peds:[],bIM:null,hIM:null,lIM:null,tuk:[],sig:[],t:0};
 const _dm=new T.Object3D(),_m4=new T.Matrix4(),_m4b=new T.Matrix4(),_rx=new T.Matrix4(),_col=new T.Color();
@@ -408,39 +455,51 @@ function buildStreetLife(){
  if(bIM.instanceColor)bIM.instanceColor.needsUpdate=true;
  SL.bIM=bIM;SL.hIM=hIM;SL.lIM=lIM;SL.pedN=N;
  sc.add(bIM);sc.add(hIM);sc.add(lIM);mark(bIM);mark(hIM);mark(lIM);
- /* --- أكشاك على الرصيف --- */
- for(let s=180;s<PATH.len-180;s+=rnd(280,460)){
-  const side=Math.random()<.5?1:-1,a=at(s),lat=side*7.6;
-  const w0=world(s,lat,0),g=new T.Group();
-  g.position.set(w0.x,0,w0.z);g.rotation.y=Math.PI/2-a.h;
-  box(2.4,2.1,2.2,pick(['#e8e4d8','#d8d2c4','#c9d8e0']),0,1.05,0,g);
-  box(2.6,.12,2.4,pick(['#c0392b','#2f7fe0','#2f7a4a']),0,2.16,0,g);
+ /* --- أكشاك على الرصيف (مدمجة في ميش واحد) --- */
+ const kParts=[],kSigns=[];
+ const KCOL=['#e8e4d8','#d8d2c4','#c9d8e0'],AWC=['#c0392b','#2f7fe0','#2f7a4a'];
+ for(let s2=180;s2<PATH.len-180;s2+=rnd(280,460)){
+  const side=Math.random()<.5?1:-1,a=at(s2),lat=side*10.4;
+  const w0=world(s2,lat,0),ry=Math.PI/2-a.h;
+  const bg=new T.BoxGeometry(2.4,2.1,2.2),ag=new T.BoxGeometry(2.6,.12,2.4);
+  kParts.push(part(bg,pick(KCOL),w0.x,1.05,w0.z,ry));
+  kParts.push(part(ag,pick(AWC),w0.x,2.16,w0.z,ry));
   const tx=signTex(pick(['بقالة','كشك','سجاير','مياه','فول وطعمية']),'#f4f1e8','#1d3b6b');
-  const pl=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshBasicMaterial({map:tx}));
-  pl.position.set(0,1.72,-1.12);pl.rotation.y=Math.PI;g.add(pl);
-  g.userData.world=1;sc.add(g);
+  kSigns.push({tx,x:w0.x+Math.sin(ry)*1.12,z:w0.z+Math.cos(ry)*1.12,y:1.72,ry});
  }
- /* --- توك توك --- */
+ {const kg=mergeColored(kParts);const km=new T.Mesh(kg,VCMAT);km.userData.world=1;sc.add(km);}
+ for(const k of kSigns){
+  const pl=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshBasicMaterial({map:k.tx}));
+  pl.position.set(k.x,k.y,k.z);pl.rotation.y=k.ry+Math.PI;pl.userData.world=1;sc.add(pl);
+ }
+ /* --- توك توك (كل واحد ميش واحد مدمج) --- */
  const tukCols=['#e8b93a','#2f7a4a','#c0392b'];
  for(let i=0;i<4;i++){
-  const g=new T.Group();
-  box(1.3,.8,2.2,pick(tukCols),0,.62,0,g);
-  box(1.2,.6,1.0,'#1c1f24',0,1.25,-.35,g);
-  box(1.36,.12,2.3,'#141618',0,1.6,0,g);
-  for(const sx of[-1,1]){const w=new T.Mesh(new T.CylinderGeometry(.28,.28,.16,10),m('#17181b',.95));w.rotation.z=Math.PI/2;w.position.set(sx*.7,.3,.8);g.add(w)}
-  const w2=new T.Mesh(new T.CylinderGeometry(.28,.28,.16,10),m('#17181b',.95));w2.rotation.z=Math.PI/2;w2.position.set(0,.3,-.9);g.add(w2);
+  const g=new T.Group(),col=pick(tukCols);
+  const gs=mergeColored([
+   part(new T.BoxGeometry(1.3,.8,2.2),col,0,.62,0,0),
+   part(new T.BoxGeometry(1.2,.6,1.0),'#1c1f24',0,1.25,-.35,0),
+   part(new T.BoxGeometry(1.36,.12,2.3),'#141618',0,1.6,0,0),
+   part(new T.CylinderGeometry(.28,.28,.16,10),'#17181b',-.7,.3,.8,0,Math.PI/2),
+   part(new T.CylinderGeometry(.28,.28,.16,10),'#17181b',.7,.3,.8,0,Math.PI/2),
+   part(new T.CylinderGeometry(.28,.28,.16,10),'#17181b',0,.3,-.9,0,Math.PI/2)
+  ]);
+  g.add(new T.Mesh(gs,VCMAT));
   g.userData.world=0;sc.add(g);
   SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-6.2,6.2]),v:rnd(7,12)});
  }
- /* --- إشارات مرور عند المواقف --- */
+ /* --- إشارات مرور عند المواقف (عمود مدمج + رأس متغيّر اللون) --- */
+ {const sp2=[];
+  for(const st of S.stops){
+   const a=at(st.s),side=st.lat>0?1:-1,lat=side*9.4,w0=world(st.s,lat,0),ry=Math.PI/2-a.h;
+   sp2.push(part(new T.BoxGeometry(.18,4.2,.18),'#3a3f46',w0.x,2.1,w0.z,ry));
+  }
+  const sm=new T.Mesh(mergeColored(sp2),VCMAT);sm.userData.world=1;sc.add(sm);}
  for(const st of S.stops){
-  const a=at(st.s),side=st.lat>0?1:-1,lat=side*6.6;
-  const g=new T.Group(),w0=world(st.s,lat,0);
-  g.position.set(w0.x,0,w0.z);g.rotation.y=Math.PI/2-a.h;
-  box(.18,4.2,.18,'#3a3f46',0,2.1,0,g);
+  const a=at(st.s),side=st.lat>0?1:-1,lat=side*9.4,w0=world(st.s,lat,0);
   const headMat=new T.MeshStandardMaterial({color:'#1b1e22',emissive:new T.Color('#22cc44'),emissiveIntensity:.9,roughness:.6});
-  box(.36,1.0,.28,headMat,0,4.0,0,g);
-  g.userData.world=1;sc.add(g);
+  const hd=new T.Mesh(new T.BoxGeometry(.36,1.0,.28),headMat);
+  hd.position.set(w0.x,4.0,w0.z);hd.rotation.y=Math.PI/2-a.h;hd.userData.world=1;sc.add(hd);
   SL.sig.push({m:headMat,t:rnd(0,8)});
  }
 }
