@@ -435,6 +435,44 @@ function person(f){
  if(f)box(.44,.5,.26,'#1c1c1c',0,.62,0,g);  /* عباية */
  return g;
 }
+
+/* ---------------- الأصوات البشرية ---------------- */
+const VOICE_NAMES=['call_hosary','call_gahina','call_ghatati','ask_kam','ask_fadi','ride_yamin','ride_stand','ride_wait','hurry','honk_hey','watch_road','thanks','byebye','down_mosque'];
+const VOICE={buf:{},cur:null,lastName:'',lastAt:{},loaded:0,started:0,total:VOICE_NAMES.length};
+function voiceInit(){
+ const A=AU;if(!A||!A.ctx||VOICE.started)return;VOICE.started=1;
+ VOICE_NAMES.forEach(n=>{
+  fetch('audio/'+n+'.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>b?A.ctx.decodeAudioData(b):null)
+   .then(d=>{if(d){VOICE.buf[n]=d;VOICE.loaded++}}).catch(()=>{});
+ });
+}
+function voicePick(list){
+ const have=list.filter(n=>VOICE.buf[n]);
+ if(!have.length)return null;
+ const av=have.filter(n=>n!==VOICE.lastName);
+ return pick(av.length?av:have);
+}
+function voicePlay(name){
+ const A=AU;if(!A||!A.ctx||!name||!VOICE.buf[name]||!G.snd)return false;
+ const now=A.ctx.currentTime;
+ if(VOICE.cur&&VOICE.cur.end>now)return false;
+ const src=A.ctx.createBufferSource(),g=A.ctx.createGain();
+ src.buffer=VOICE.buf[name];g.gain.value=.8;
+ src.connect(g).connect(A.out);src.start(now);
+ VOICE.cur={src,end:now+VOICE.buf[name].duration};
+ VOICE.lastName=name;
+ src.onended=()=>{if(VOICE.cur&&VOICE.cur.src===src)VOICE.cur=null};
+ return true;
+}
+function voiceSay(list,gap){
+ if(!AU.ctx)return;
+ const key=list.join('|'),now=AU.ctx.currentTime;
+ if(gap&&VOICE.lastAt[key]&&now-VOICE.lastAt[key]<gap)return;
+ const n=voicePick(list);
+ if(voicePlay(n))VOICE.lastAt[key]=now;
+}
+const STOP_CALL=[['call_hosary'],['call_gahina'],['call_ghatati']];
+
 /* ---------------- الأصوات ---------------- */
 const AU={ctx:null,on:false};
 function audioInit(){
@@ -489,8 +527,9 @@ function audioFrame(){
  const r=900+S.v*95+S.gas*400;
  A.osc.forEach(([o,mul])=>o.frequency.setTargetAtTime(Math.max(20,r/30*mul*(1+.01*Math.sin(S.clk*29))),A.ctx.currentTime,.05));
  A.lp.frequency.setTargetAtTime(200+(S.v*12)+S.gas*420,A.ctx.currentTime,.08);
- A.eg.gain.setTargetAtTime(run&&!paused?(.045+S.gas*.05+S.v/2600):0,A.ctx.currentTime,.1);
- A.eng.g.gain.setTargetAtTime(run&&!paused?(.01+S.gas*.014):0,A.ctx.currentTime,.1);
+ const dk=(VOICE.cur&&VOICE.cur.end>A.ctx.currentTime)?.45:1;
+ A.eg.gain.setTargetAtTime((run&&!paused?(.045+S.gas*.05+S.v/2600):0)*dk,A.ctx.currentTime,.1);
+ A.eng.g.gain.setTargetAtTime((run&&!paused?(.01+S.gas*.014):0)*dk,A.ctx.currentTime,.1);
  A.skid.g.gain.setTargetAtTime(clamp((S.skid-.08)*1.5,0,.16),A.ctx.currentTime,.08);
  A.traf.g.gain.setTargetAtTime(run?.07:0,A.ctx.currentTime,.3);
  A.crowd.g.gain.setTargetAtTime(run&&nearStop()?.045:0,A.ctx.currentTime,.4);
@@ -531,7 +570,7 @@ function crash(sev){
  say('خبطة! خدت غرامة وقت');
  if(mode!=='free')S.time-=4*sev;
  else S.time-=3;
- paxTalk('crash',true);
+ paxTalk('crash',true);voiceSay(['honk_hey','watch_road'],3);
 }
 function nearMiss(){
  S.combo++;S.near++;
@@ -564,7 +603,6 @@ function paxTalk(kind,hot){
  if(!S.pax.length&&!S.queue.length)return;
  const l=pick(TALK[kind]||TALK.go);
  showTalk(l,hot);
- babble(1.1,rnd(105,175),hot);
 }
 /* ---------------- دورة اللعب ---------------- */
 function startRun(kind){
@@ -590,7 +628,7 @@ function startRun(kind){
  $('menu').classList.add('hide');document.body.classList.add('play');
  $('load').classList.add('hide');
  showCine(mode==='free'?'المحور الحر':'موقف '+(S.stops[0]?S.stops[0].name:'الحصري'));
- audioInit();AU.master.gain.value=G.snd?.85:0;
+ audioInit();AU.master.gain.value=G.snd?.85:0;voiceInit();
  if(G.night)applyNight(true);
  hudForce=true;
 }
@@ -645,6 +683,7 @@ function driveStep(dt){
  if(S.brk){if(S.v>.2)S.v-=(11+G.br*1.6)*dt;else S.v=Math.max(-6,S.v-4*dt)}
  if(!S.gas&&!S.brk)S.v-=Math.sign(S.v)*Math.min(Math.abs(S.v),2.2*dt);
  S.v-=S.v*.006;
+ if(S.brk&&S.v>13&&S.clk-(VOICE.lastAt.brake||0)>6){VOICE.lastAt.brake=S.clk;voiceSay(['watch_road'],6)}
  if(S.hb){S.v*=Math.pow(.02,dt);S.skid=Math.min(1,S.skid+dt*2)}
  else S.skid=Math.max(0,S.skid-dt*2.5);
  if(S.v<0.02&&S.v>-0.02)S.v=0;
@@ -685,6 +724,12 @@ function stopStep(dt){
  const st=S.stops[S.next];
  const near=nearStop();
  const stopped=Math.abs(S.v)<.9;
+ /* نداء الموقف وسؤال الراكب */
+ const dist=st.s-S.s;
+ if(dist<75&&dist>4){
+  if(S.next<STOP_CALL.length)voiceSay(STOP_CALL[S.next],13);
+  if(dist<26&&S.queue.length)voiceSay(['ask_kam','ask_fadi'],7);
+ }
  if(S.door&&Math.abs(S.v)>2.2){S.door=0;sndDoor(0)}
  if(near&&stopped&&S.door){
   S.board-=dt;
@@ -695,20 +740,20 @@ function stopStep(dt){
     const fare=p.fare, tip=Math.round(fare*.18*(S.sat/100))+(p.hurry&&!p.hurry.late?p.hurry.x:0);
     S.money+=fare+tip;S.fares+=fare;S.tips+=tip;S.said++;
     sndCoin();showTalk('+'+fare+(tip?' ('+tip+' بقشيش)':'')+' ج',false);
-    babble(.7,rnd(110,170),false);
+    voiceSay(['thanks','byebye','down_mosque'],2.2);
     S.board=.4;
    }else if(S.queue.length&&S.pax.length<CR().cap){
     const p=S.queue.shift();sc.remove(p.mesh);
     S.pax.push(p);
     if(p.hurry&&!S.hur)S.hur={t:p.hurry.t,x:p.hurry.x};
-    babble(.8,rnd(105,180),false);showTalk(pick(TALK.board),false);
+    voiceSay(['ride_yamin','ride_stand','ride_wait'],2.2);showTalk(pick(TALK.board),false);
     S.board=.42;
    }else{S.board=0}
   }
  }else S.board=0;
  /* عدّاد المستعجل */
  if(S.hur&&S.pax.some(p=>p.hurry&&!p.hurry.late)){
-  if(!S.hur.on&&Math.abs(S.v)>1.5){S.hur.on=1;say('معاك راكب مستعجل: +'+S.hur.x+' ج لو لحقته')}
+  if(!S.hur.on&&Math.abs(S.v)>1.5){S.hur.on=1;say('معاك راكب مستعجل: +'+S.hur.x+' ج لو لحقته');voiceSay(['hurry'],4)}
   if(S.hur.on&&!(near&&stopped)){
    S.hur.t-=dt;
    if(S.hur.t<=0){S.hur.t=0;const p=S.pax.find(q=>q.hurry&&!q.hurry.late);if(p)p.hurry.late=1;S.hur=null;say('المستعجل اتأخر، هيدفع الأجرة العادية')}
