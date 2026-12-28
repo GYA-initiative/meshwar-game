@@ -60,7 +60,7 @@ const GL={};
 function initGL(){
  const cv=$('gl');
  ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
- ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ ren.setPixelRatio(Math.min(devicePixelRatio||1,(('ontouchstart' in window)||innerWidth<700)?1.5:2));
  ren.shadowMap.enabled=false;
  sc=new T.Scene();
  sc.background=new T.Color('#bfd7e8');
@@ -193,24 +193,22 @@ function buildWorld(){
  for(let i=0;i<nDash;i++){const s=i*11+5;
   for(const lat of [-3.7,0,3.7]){const w=world(s,lat,.03);dm.position.copy(w);dm.rotation.y=at(s).h;dm.updateMatrix();dashMesh.setMatrixAt(di++,dm.matrix)}}
  dashMesh.count=di;sc.add(mark(dashMesh));
- /* عمود نور */
- const poleGeo=new T.CylinderGeometry(.11,.14,7.5,6),headGeo=new T.BoxGeometry(1.1,.16,.34);
- const nL=Math.floor(total/45);lampMesh=new T.Group();const pools=[];
- for(let i=0;i<nL;i++){const s=i*45+20,side=i%2?-1:1,a=at(s),nx=Math.cos(a.h),nz=Math.sin(a.h);
+ /* أعمدة النور (instanced) */
+ const nL=Math.floor(total/45);const pools=[];
+ const poleI=new T.InstancedMesh(new T.CylinderGeometry(.11,.14,7.5,6),m('#6d737a',.85),Math.max(1,nL));
+ const headI=new T.InstancedMesh(new T.BoxGeometry(1.2,.16,.34),m('#c9ced3',.7),Math.max(1,nL));
+ const glowI=new T.InstancedMesh(new T.BoxGeometry(1.0,.1,.3),new T.MeshStandardMaterial({color:'#fff3cf',emissive:new T.Color('#ffe6a8'),emissiveIntensity:.2,roughness:.4}),Math.max(1,nL));
+ const oL=new T.Object3D();
+ for(let i=0;i<nL;i++){
+  const s2=i*45+20,side=i%2?-1:1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
   const px=a.x+nx*9*side,pz=a.z+nz*9*side;
-  const p=box(.22,7.5,.22,'#6d737a',px,3.75,pz,lampMesh);
-  const hd=box(1.2,.16,.34,'#c9ced3',px-nx*0.5*side,7.4,pz-nz*0.5*side,lampMesh);
-  hd.rotation.y=a.h;
-  box(1.0,.1,.3,new T.MeshStandardMaterial({color:'#fff3cf',emissive:new T.Color('#ffe6a8'),emissiveIntensity:.2,roughness:.4}),px-nx*0.5*side,7.3,pz-nz*0.5*side,lampMesh);
-  pools.push([px,pz]);}
- lampMesh.userData.world=1;sc.add(lampMesh);
- /* برك نور تحت الأعمدة */
- const poolGeo=new T.CircleGeometry(3.6,16);
- const poolMat=new T.MeshBasicMaterial({color:'#ffdca8',transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false});
- const poolMesh=new T.InstancedMesh(poolGeo,poolMat,Math.max(1,pools.length));
- const oP=new T.Object3D();
- pools.forEach(([px,pz],i)=>{oP.position.set(px,.06,pz);oP.rotation.set(-Math.PI/2,0,0);oP.updateMatrix();poolMesh.setMatrixAt(i,oP.matrix)});
- poolMesh.count=pools.length;poolMesh.visible=false;poolMesh.userData.world=1;sc.add(poolMesh);GL.pools=poolMesh;
+  oL.position.set(px,3.75,pz);oL.rotation.set(0,a.h,0);oL.updateMatrix();poleI.setMatrixAt(i,oL.matrix);
+  oL.position.set(px-nx*0.5*side,7.4,pz-nz*0.5*side);oL.rotation.set(0,a.h,0);oL.updateMatrix();headI.setMatrixAt(i,oL.matrix);
+  oL.position.set(px-nx*0.5*side,7.3,pz-nz*0.5*side);oL.updateMatrix();glowI.setMatrixAt(i,oL.matrix);
+  pools.push([px,pz]);
+ }
+ poleI.count=headI.count=glowI.count=nL;
+ sc.add(mark(poleI));sc.add(mark(headI));sc.add(mark(glowI));
  /* نخيل */
  const trunkGeo=new T.CylinderGeometry(.16,.26,4.6,5),leafGeo=new T.ConeGeometry(1.5,1.5,6);
  const nT=Math.floor(total/26);const tr=new T.InstancedMesh(trunkGeo,m('#7a5b3a',.95),nT),lv=new T.InstancedMesh(leafGeo,m('#2f7d3a',.9),nT);
@@ -221,7 +219,7 @@ function buildWorld(){
   o3.position.set(px,5.1,pz);o3.rotation.set(0,Math.random()*6,0);o3.updateMatrix();lv.setMatrixAt(i,o3.matrix);}
  sc.add(mark(tr));sc.add(mark(lv));
  /* العمارات */
- const nB=Math.floor(total/30);
+ const nB=Math.floor(total/42);
  const blds=[];
  for(let i=0;i<nB*2;i++){
   const s2=(i>>1)*30+8,side=i%2?1:-1,a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
@@ -273,10 +271,8 @@ function buildWorld(){
   const lat=b.side*(Math.abs(b.lat)-b.d*.5-.2);
   const px=a.x+nx*lat,pz=a.z+nz*lat;
   const sgn=new T.Mesh(new T.PlaneGeometry(4.4,.9),signMats[si%signMats.length]);
-  sgn.position.set(px,3.55,pz);sgn.rotation.y=Math.PI/2-a.h+(b.side>0?Math.PI:0);
+  sgn.position.set(px,3.55,pz);sgn.rotation.y=b.rot+(b.side>0?Math.PI/2:-Math.PI/2);
   sc.add(mark(sgn));si++;
-  const aw=box(3.4,.07,1.15,awnMats[si%awnMats.length],px-nx*.55*b.side,3.05,pz-nz*.55*b.side);
-  aw.rotation.y=Math.PI/2-a.h;aw.rotation.x=-.16*b.side;sc.add(mark(aw));
  });
  /* أسلاك وأعمدة */
  const wirePts=[];
@@ -629,7 +625,7 @@ function startRun(kind){
  $('load').classList.add('hide');
  showCine(mode==='free'?'المحور الحر':'موقف '+(S.stops[0]?S.stops[0].name:'الحصري'));
  audioInit();AU.master.gain.value=G.snd?.85:0;voiceInit();
- if(G.night)applyNight(true);
+ applyNight(!!G.night);
  hudForce=true;
 }
 function showCine(txt){
