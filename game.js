@@ -195,13 +195,22 @@ function buildWorld(){
  dashMesh.count=di;sc.add(mark(dashMesh));
  /* عمود نور */
  const poleGeo=new T.CylinderGeometry(.11,.14,7.5,6),headGeo=new T.BoxGeometry(1.1,.16,.34);
- const nL=Math.floor(total/45);lampMesh=new T.Group();
+ const nL=Math.floor(total/45);lampMesh=new T.Group();const pools=[];
  for(let i=0;i<nL;i++){const s=i*45+20,side=i%2?-1:1,a=at(s),nx=Math.cos(a.h),nz=Math.sin(a.h);
   const px=a.x+nx*9*side,pz=a.z+nz*9*side;
   const p=box(.22,7.5,.22,'#6d737a',px,3.75,pz,lampMesh);
   const hd=box(1.2,.16,.34,'#c9ced3',px-nx*0.5*side,7.4,pz-nz*0.5*side,lampMesh);
-  hd.rotation.y=a.h;}
+  hd.rotation.y=a.h;
+  box(1.0,.1,.3,new T.MeshStandardMaterial({color:'#fff3cf',emissive:new T.Color('#ffe6a8'),emissiveIntensity:.2,roughness:.4}),px-nx*0.5*side,7.3,pz-nz*0.5*side,lampMesh);
+  pools.push([px,pz]);}
  lampMesh.userData.world=1;sc.add(lampMesh);
+ /* برك نور تحت الأعمدة */
+ const poolGeo=new T.CircleGeometry(3.6,16);
+ const poolMat=new T.MeshBasicMaterial({color:'#ffdca8',transparent:true,opacity:.3,blending:T.AdditiveBlending,depthWrite:false});
+ const poolMesh=new T.InstancedMesh(poolGeo,poolMat,Math.max(1,pools.length));
+ const oP=new T.Object3D();
+ pools.forEach(([px,pz],i)=>{oP.position.set(px,.06,pz);oP.rotation.set(-Math.PI/2,0,0);oP.updateMatrix();poolMesh.setMatrixAt(i,oP.matrix)});
+ poolMesh.count=pools.length;poolMesh.visible=false;poolMesh.userData.world=1;sc.add(poolMesh);GL.pools=poolMesh;
  /* نخيل */
  const trunkGeo=new T.CylinderGeometry(.16,.26,4.6,5),leafGeo=new T.ConeGeometry(1.5,1.5,6);
  const nT=Math.floor(total/26);const tr=new T.InstancedMesh(trunkGeo,m('#7a5b3a',.95),nT),lv=new T.InstancedMesh(leafGeo,m('#2f7d3a',.9),nT);
@@ -794,6 +803,7 @@ function applyNight(on){
   GL.sun.color.set('#9fb6d8');
   if(GL.gnd)GL.gnd.material.color.set('#1d232c');
   if(busParts.light)busParts.light.intensity=2.6;
+  if(GL.pools)GL.pools.visible=true;
   for(const k of['hlL','hlR'])if(busParts[k])busParts[k].material.emissiveIntensity=1.4;
   for(const k of['tlL','tlR'])if(busParts[k])busParts[k].material.emissiveIntensity=1.0;
   if(bus)bus.children.forEach(c=>{if(c.material&&c.material.color&&c.material.color.getHex()===0x243040)c.material.emissive=new T.Color('#0b1a2a')});
@@ -803,6 +813,7 @@ function applyNight(on){
   GL.sun.color.set('#fff3d6');
   if(GL.gnd)GL.gnd.material.color.set('#d6d0b4');
   if(busParts.light)busParts.light.intensity=0;
+  if(GL.pools)GL.pools.visible=false;
   for(const k of['hlL','hlR'])if(busParts[k])busParts[k].material.emissiveIntensity=.25;
   for(const k of['tlL','tlR'])if(busParts[k])busParts[k].material.emissiveIntensity=.2;
  }
