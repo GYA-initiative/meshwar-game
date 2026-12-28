@@ -386,7 +386,7 @@ function endRun(win){
  G.w+=total;G.dm=clamp(Math.round(S.dmg+S.combo*0),0,100);
  if(mode==='p'){
   const used=ROUTES.p.t-S.time;
-  if(!S.late){S.bon=Math.round(S.time*1.5);G.w+=S.bon}
+  if(!S.late){S.bon=Math.min(220,Math.round(S.time*.12));G.w+=S.bon}
   G.laps.push({r:mode,km:ROUTES.p.km,t:Math.round(used),sat:Math.round(S.sat),d:Date.now()});
   G.laps.sort((a,b)=>a.t-b.t);G.laps=G.laps.slice(0,8);
  }else{
@@ -399,8 +399,7 @@ function endRun(win){
  const rows=mode==='free'
   ?[['سكور المحور',S.score],['غرز',S.near],['أعلى سكور',G.best.free||0]]
   :[['أجرة الركاب',S.fares],['البقشيش',S.tips],['بونص السرعة',S.bon],['رضا الركاب',Math.round(S.sat)+'%'],['الركاب اللي وصّلتها',S.said]];
- rows.push(['الإجمالي','—']);
- $('resR').innerHTML=rows.map((r,i)=>`<div class="${i===rows.length-1?'tot':''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')
+ $('resR').innerHTML=rows.map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')
   +`<div class="tot"><span>دخل المحفظة</span><b>${total+(mode==='p'&&!S.late?S.bon:0)} ج</b></div>`;
  $('res').classList.add('on');
  refreshMenu();
