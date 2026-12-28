@@ -97,11 +97,11 @@ function facadeTex(kind){
   const shops=Math.round(h*0.17);
   const top=shops, fh=(h-shops)/6.2;
   /* الأدوار */
-  for(let f=0;f<6;f++){
+  for(let f=0;f<7;f++){
    const y=top+f*fh;
    x.fillStyle='rgba(255,255,255,.10)';x.fillRect(0,y,w,2);
-   for(let c=0;c<4;c++){
-    const wx=12+c*(w-24)/4, ww=(w-24)/4-12, wy=y+fh*.22, wh=fh*.52;
+   for(let c=0;c<5;c++){
+    const wx=10+c*(w-20)/5, ww=(w-20)/5-10, wy=y+fh*.22, wh=fh*.52;
     x.fillStyle='#2a3442';x.fillRect(wx,wy,ww,wh);
     x.fillStyle='rgba(150,180,205,.25)';x.fillRect(wx,wy,ww,wh*.35);
     x.strokeStyle='rgba(40,36,30,.55)';x.lineWidth=2;x.strokeRect(wx,wy,ww,wh);
@@ -263,10 +263,10 @@ function buildWorld(){
   const lat=b.side*(Math.abs(b.lat)-b.d*.5-.2);
   const px=a.x+nx*lat,pz=a.z+nz*lat;
   const sgn=new T.Mesh(new T.PlaneGeometry(4.4,.9),signMats[si%signMats.length]);
-  sgn.position.set(px,4.1,pz);sgn.rotation.y=Math.PI/2-a.h+(b.side>0?Math.PI:0);
+  sgn.position.set(px,3.55,pz);sgn.rotation.y=Math.PI/2-a.h+(b.side>0?Math.PI:0);
   sc.add(mark(sgn));si++;
-  const aw=box(3.6,.08,1.3,awnMats[si%awnMats.length],px-nx*.7*b.side,3.35,pz-nz*.7*b.side);
-  aw.rotation.y=Math.PI/2-a.h;aw.rotation.z=.18*b.side;sc.add(mark(aw));
+  const aw=box(3.4,.07,1.15,awnMats[si%awnMats.length],px-nx*.55*b.side,3.05,pz-nz*.55*b.side);
+  aw.rotation.y=Math.PI/2-a.h;aw.rotation.x=-.16*b.side;sc.add(mark(aw));
  });
  /* أسلاك وأعمدة */
  const wirePts=[];
@@ -311,89 +311,104 @@ let bus=null,busParts={};
 function buildBus(){
  if(bus)sc.remove(bus);
  const C=CR();bus=new T.Group();busParts={};
- const W=C.wid,L=C.len,H=C.h,white=C.c,stripe=C.c2;
- const bodyMat=m(white,.45),stripeMat=m(stripe,.5),darkMat=m('#23282e',.85);
- const glass=new T.MeshStandardMaterial({color:'#16212e',roughness:.12,metalness:.65});
- const chrome=new T.MeshStandardMaterial({color:'#cfd6dd',roughness:.28,metalness:.85});
+ const W=C.wid,L=C.len;
+ const bodyMat=m(C.c,.42),stripeMat=m(C.c2,.5),darkMat=m('#23282e',.85),greyMat=m('#5a6068',.7);
+ const glass=new T.MeshStandardMaterial({color:'#16212e',roughness:.1,metalness:.7});
+ const chrome=new T.MeshStandardMaterial({color:'#cfd6dd',roughness:.26,metalness:.85});
  const tire=new T.MeshStandardMaterial({color:'#161719',roughness:.95});
- /* الهيكل */
- box(W,.52,L*.99,bodyMat,0,.62,0,bus);
- box(W*.995,.22,L*.995,stripeMat,0,.4,0,bus);
- box(W,.66,L,bodyMat,0,1.14,0,bus);
- box(W*.985,.08,L*.99,bodyMat,0,1.58,0,bus);
- box(W*.84,.1,L*.9,bodyMat,0,1.64,-.06,bus);
- /* الكابينة الأمامية المايلة */
- const nose=box(W*.96,.5,.28,bodyMat,0,.95,L/2-.14,bus);nose.rotation.x=-.22;
- const ws=box(W*.9,.6,.06,glass,0,1.32,L/2-.02,bus);ws.rotation.x=-.26;
- /* شبكة وكشافات */
- box(W*.62,.16,.06,'#2b3138',0,.9,L/2+.07,bus);
- for(let i=0;i<3;i++)box(W*.6,.03,.05,chrome,0,.84+i*.06,L/2+.09,bus);
+ const lampW=new T.MeshStandardMaterial({color:'#fff6da',emissive:new T.Color('#ffe9a8'),emissiveIntensity:.25,roughness:.3});
+ const lampR=new T.MeshStandardMaterial({color:'#8e1f1a',emissive:new T.Color('#ff2d20'),emissiveIntensity:.2,roughness:.45});
+ /* الشاسيه والقشرة */
+ box(W,.46,L*.99,bodyMat,0,.66,0,bus);
+ box(W*.99,.2,L*.99,stripeMat,0,.44,0,bus);
+ box(W,.7,L,bodyMat,0,1.16,0,bus);
+ /* سقف مدوّر */
+ box(W*.995,.06,L*.995,bodyMat,0,1.62,0,bus);
+ box(W*.9,.07,L*.97,bodyMat,0,1.68,-.03,bus);
+ box(W*.74,.07,L*.92,bodyMat,0,1.73,-.05,bus);
+ /* قدام: كابينة مايلة */
+ const nose=box(W*.95,.46,.3,bodyMat,0,.98,L/2-.16,bus);nose.rotation.x=-.24;
+ const ws=box(W*.88,.62,.05,glass,0,1.34,L/2-.02,bus);ws.rotation.x=-.24;
+ box(W*.9,.07,.1,bodyMat,0,1.63,L/2-.08,bus);          /* حافة فوق الإزاز */
+ box(W*.7,.03,.03,'#1b1f24',-W*.1,1.05,L/2+.02,bus);    /* مساحة */
+ box(W*.7,.03,.03,'#1b1f24',W*.1,1.05,L/2+.02,bus);
+ box(W*.55,.12,.06,'#2b3138',0,.9,L/2+.07,bus);          /* شبكة */
+ for(let i=0;i<3;i++)box(W*.53,.028,.05,chrome,0,.855+i*.055,L/2+.09,bus);
  for(const sx of[-1,1]){
-  const hl=box(.36,.2,.08,new T.MeshStandardMaterial({color:'#fff6da',emissive:new T.Color('#ffe9a8'),emissiveIntensity:.25,roughness:.3}),sx*W*.31,.72,L/2+.06,bus);
-  box(.42,.06,.06,chrome,sx*W*.31,.84,L/2+.07,bus);
-  box(.3,.1,.07,'#b8332c',sx*W*.31,.58,L/2+.06,bus); /* فوج */
+  const hl=box(.36,.18,.08,lampW,sx*W*.31,.74,L/2+.06,bus);
+  box(.4,.05,.06,chrome,sx*W*.31,.85,L/2+.07,bus);
+  box(.26,.09,.07,'#b8332c',sx*W*.31,.6,L/2+.06,bus);
   busParts['hl'+(sx>0?'R':'L')]=hl;
  }
- box(W*.9,.18,.16,darkMat,0,.5,L/2+.02,bus);
- /* الإزاز الجانبي مقسوم */
+ box(W*.98,.2,.18,greyMat,0,.52,L/2+.02,bus);            /* اكصدام */
+ box(W*.7,.05,.06,'#d8d8d0',0,.42,L/2+.06,bus);
+ /* الجناب */
  for(const sx of[-1,1]){
   const xo=sx*(W/2+.012);
-  box(.03,.5,L*.76,glass,xo,1.36,-.12,bus);
-  for(let i=0;i<3;i++)box(.05,.54,.07,bodyMat,xo,1.36,-L*.12-i*L*.2,bus);
-  box(.05,.5,.07,bodyMat,xo,1.36,L*.26,bus);
-  /* شرايط السوق */
-  box(.02,.07,L*.98,stripeMat,xo,.95,0,bus);
-  box(.02,.04,L*.98,stripeMat,xo,.83,0,bus);
+  box(.03,.5,L*.74,glass,xo,1.38,-.14,bus);
+  for(let i=0;i<4;i++)box(.055,.56,.06,bodyMat,xo,1.38,L*.24-i*L*.19,bus);
+  box(.02,.075,L*.98,stripeMat,xo,.98,0,bus);
+  box(.02,.045,L*.98,stripeMat,xo,.86,0,bus);
+  box(.02,.03,L*.9,'#c9ced3',xo,1.12,-.1,bus);
   /* باب سحاب */
   if(sx<0){
-   box(.05,1.0,.95,'#2b3138',xo-.01,.95,-.55,bus);
-   box(.07,.12,.2,chrome,xo-.03,.95,-.15,bus);
-   busParts.door=box(.06,1.02,.9,'#1c2a3a',xo-.02,.95,-.55,bus);
+   box(.05,1.02,.98,'#2b3138',xo-.012,.92,-.62,bus);
+   box(.055,.98,.9,'#1c2a3a',xo-.02,.92,-.62,bus);
+   box(.07,.1,.22,chrome,xo-.03,.92,-.2,bus);
+   box(.02,.05,1.5,'#9aa0a6',xo,.55,-.5,bus);
   }
   /* مراية */
-  box(.05,.05,.3,chrome,sx*(W/2+.16),1.42,L/2-.35,bus);
-  box(.06,.22,.14,darkMat,sx*(W/2+.3),1.42,L/2-.2,bus);
+  box(.05,.05,.28,chrome,sx*(W/2+.15),1.44,L/2-.4,bus);
+  box(.07,.24,.15,darkMat,sx*(W/2+.3),1.42,L/2-.24,bus);
+  /* رفرف عجل */
+  for(const sz of[1,-1]){
+   box(.06,.14,1.15,darkMat,sx*(W/2+.01),.62,sz*L*.31,bus);
+  }
  }
- /* الإزاز الخلفي */
- box(W*.78,.5,.06,glass,0,1.34,-L/2+.01,bus);
- box(W*.94,.34,.1,bodyMat,0,.62,-L/2+.02,bus);
+ /* ورا */
+ box(W*.7,.44,.05,glass,0,1.36,-L/2+.01,bus);
+ box(W*.72,.05,.06,bodyMat,0,1.14,-L/2+.02,bus);
+ box(W*.98,.36,.1,bodyMat,0,.64,-L/2+.03,bus);
  for(const sx of[-1,1]){
-  const tl=box(.3,.26,.07,new T.MeshStandardMaterial({color:'#8e1f1a',emissive:new T.Color('#ff2d20'),emissiveIntensity:.2,roughness:.5}),sx*W*.33,.8,-L/2-.02,bus);
+  const tl=box(.24,.46,.07,lampR,sx*W*.36,.86,-L/2-.02,bus);
   busParts['tl'+(sx>0?'R':'L')]=tl;
+  box(.28,.5,.03,chrome,sx*W*.36,.86,-L/2-.055,bus);
+  box(.1,.06,.03,'#ff8c7a',sx*W*.36,.6,-L/2-.06,bus);
  }
- box(.52,.14,.04,'#e9e9e0',0,.58,-L/2-.04,bus); /* نمرة */
- box(.1,.1,.06,'#3b4149',W*.34,.36,-L/2-.02,bus); /* شكمان */
- /* السلم والرف */
+ box(.5,.13,.05,'#e9e9e0',0,.62,-L/2-.06,bus);            /* نمرة */
+ box(.06,.05,.02,'#333',0,.62,-L/2-.085,bus);
+ box(W*.98,.2,.16,greyMat,0,.42,-L/2-.02,bus);
+ box(.1,.08,.08,'#3b4149',W*.33,.36,-L/2-.04,bus);
+ /* رف وسلّم */
  if(C.roof){
-  for(const sx of[-1,1])box(.06,.06,L*.82,chrome,sx*W*.36,1.72,-.05,bus);
-  for(let i=0;i<5;i++)box(W*.76,.045,.05,chrome,0,1.74,-L*.35+i*L*.18,bus);
-  box(.7,.28,.9,'#4a6b8a',0,1.9,-.6,bus);
-  box(.5,.24,.6,'#8a5a3a',0,1.88,.35,bus);
+  for(const sx of[-1,1])box(.05,.05,L*.8,chrome,sx*W*.37,1.78,-.05,bus);
+  for(let i=0;i<5;i++)box(W*.76,.04,.05,chrome,0,1.79,-L*.33+i*L*.17,bus);
+  box(.66,.26,.86,'#4a6b8a',0,1.94,-.62,bus);
+  box(.46,.22,.56,'#8a5a3a',0,1.92,.32,bus);
+  box(.1,.02,.9,'#2b3138',W*.2,1.83,-.1,bus);
  }
- /* سلّم خلفي */
- box(.06,.7,.06,chrome,W*.4,.9,-L/2-.06,bus);
- box(.3,.05,.05,chrome,W*.4,1.22,-L/2-.06,bus);
- /* لافتة الخط على الجناب */
+ box(.06,.66,.06,chrome,W*.4,.92,-L/2-.07,bus);
+ box(.28,.05,.05,chrome,W*.4,1.22,-L/2-.07,bus);
+ /* لافتة الخط */
  const st=signTex('الحصري ✦ جهينة','#f4f1e8','#1d3b6b');
  for(const sx of[-1,1]){
-  const pl=new T.Mesh(new T.PlaneGeometry(L*.5,.22),new T.MeshStandardMaterial({map:st,roughness:.8}));
-  pl.position.set(sx*(W/2+.02),1.02,.1);pl.rotation.y=sx>0?Math.PI/2:-Math.PI/2;bus.add(pl);
+  const pl=new T.Mesh(new T.PlaneGeometry(L*.46,.2),new T.MeshStandardMaterial({map:st,roughness:.8}));
+  pl.position.set(sx*(W/2+.022),1.06,.15);pl.rotation.y=sx>0?Math.PI/2:-Math.PI/2;bus.add(pl);
  }
- /* عجل */
- const wg=new T.CylinderGeometry(.44,.44,.26,14),hg=new T.CylinderGeometry(.24,.24,.29,12);
+ /* عجل وجنوط */
+ const wg=new T.CylinderGeometry(.44,.44,.26,14),hg=new T.CylinderGeometry(.23,.23,.29,12);
  busParts.wheels=[];
  for(const sx of[-1,1])for(const sz of[1,-1]){
   const w=new T.Mesh(wg,tire);w.rotation.z=Math.PI/2;
-  w.position.set(sx*(W/2-.02),.44,sz*L*.31);bus.add(w);
-  const h=new T.Mesh(hg,chrome);h.rotation.z=Math.PI/2;h.position.copy(w.position);h.position.x=sx*(W/2+.02);bus.add(h);
-  box(.06,.2,.5,'#151719',sx*(W/2-.01),.2,sz*L*.31,bus);
+  w.position.set(sx*(W/2-.03),.44,sz*L*.31);bus.add(w);
+  const h=new T.Mesh(hg,chrome);h.rotation.z=Math.PI/2;h.position.set(sx*(W/2+.02),.44,sz*L*.31);bus.add(h);
   busParts.wheels.push(w);
  }
- /* ظل تحت العربية */
- const sh=new T.Mesh(new T.PlaneGeometry(W*1.35,L*1.12),new T.MeshBasicMaterial({color:'#000000',transparent:true,opacity:.26,depthWrite:false}));
- sh.rotation.x=-Math.PI/2;sh.position.y=.03;bus.add(sh);
- /* كشاف إضاءة بالليل */
- const sp=new T.SpotLight(0xffe9b8,0,60,.7,.5,1.2);sp.position.set(0,1.0,L/2-.2);sp.target.position.set(0,0,L/2+14);
+ /* ظل */
+ const sh=new T.Mesh(new T.PlaneGeometry(W*1.4,L*1.15),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.25,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.y=.035;bus.add(sh);
+ /* كشاف ليلي */
+ const sp=new T.SpotLight(0xffe9b8,0,70,.72,.5,1.1);sp.position.set(0,1.0,L/2-.2);sp.target.position.set(0,0,L/2+16);
  bus.add(sp);bus.add(sp.target);busParts.light=sp;
  bus.userData.world=0;sc.add(bus);
  busParts.body=bus;
