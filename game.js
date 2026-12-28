@@ -562,6 +562,7 @@ function buildLandmarks(){
   const sg=new T.Mesh(new T.PlaneGeometry(Math.min(W*.55,15),3.8),new T.MeshBasicMaterial({map:tx}));
   sg.position.set(0,H*.82,D*.5+.5);g.add(sg);
   const sg2=sg.clone();sg2.position.set(W*.5+.5,H*.55,0);sg2.rotation.y=Math.PI/2;g.add(sg2);
+  const sg3=sg.clone();sg3.position.set(0,H*.82,-D*.5-.5);sg3.rotation.y=Math.PI;g.add(sg3);
   g.userData.world=1;sc.add(g);
  }
 }
