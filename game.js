@@ -487,7 +487,7 @@ function stopStep(dt){
     S.board=.42;
    }else{S.board=0}
   }
- }else S.board=Math.max(0,S.board);
+ }else S.board=0;
  /* عدّاد المستعجل */
  if(S.hur&&S.pax.some(p=>p.hurry&&!p.hurry.late)){
   if(!S.hur.on&&Math.abs(S.v)>1.5){S.hur.on=1;say('معاك راكب مستعجل: +'+S.hur.x+' ج لو لحقته')}
