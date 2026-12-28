@@ -531,7 +531,7 @@ function buildLandmarks(){
  const total=PATH.len;
  for(const L of LANDMARKS){
   const s2=Math.round(total*L.p),a=at(s2),nx=Math.cos(a.h),nz=Math.sin(a.h);
-  const lat=L.side*(58+L.w*.4);
+  const lat=L.side*(50+L.w*.3);
   const g=new T.Group();
   g.position.set(a.x+nx*lat,0,a.z+nz*lat);
   g.rotation.y=Math.PI/2-a.h+(L.side>0?Math.PI:0);
@@ -559,8 +559,9 @@ function buildLandmarks(){
    x.fillStyle='#fff';x.font='bold 62px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
    x.fillText(L.n,w/2,h/2+3);
   });
-  const sg=new T.Mesh(new T.PlaneGeometry(Math.min(W*.9,26),6.5),new T.MeshBasicMaterial({map:tx}));
-  sg.position.set(0,H+7.5,D*.5+.3);g.add(sg);
+  const sg=new T.Mesh(new T.PlaneGeometry(Math.min(W*.55,15),3.8),new T.MeshBasicMaterial({map:tx}));
+  sg.position.set(0,H*.82,D*.5+.5);g.add(sg);
+  const sg2=sg.clone();sg2.position.set(W*.5+.5,H*.55,0);sg2.rotation.y=Math.PI/2;g.add(sg2);
   g.userData.world=1;sc.add(g);
  }
 }
