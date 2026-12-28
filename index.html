@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0e1420">
 <title>مشوار | لعبة ميكروباص مصرية 3D</title>
 <meta name="description" content="مشوار: لعبة ميكروباص مصرية 3D. وصّل الركاب، خد غُرز على المحور، وطوّر عربيتك. ببلاش على الموبايل واللابتوب من غير تحميل.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--yl:#ffc21a;--yl2:#ffb000;--bg:#0e1420;--pnl:#141c29;--pnl2:#1c2637;--tx:#eef3fb;--dim:#93a1b8;--red:#e2453c;--grn:#2fd07a;--blu:#2f7fe0}
@@ -187,6 +188,10 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
 #set .row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #ffffff10;font-size:14px}
 #set input[type=range]{width:120px}
 #set button{width:100%;background:#1b2536;color:#fff;border-radius:11px;padding:11px;font-weight:800;margin-top:12px}
+#map{position:relative;height:calc(100vh - 150px);min-height:320px;border-radius:14px;overflow:hidden;background:#0a1017;border:1px solid #ffffff14}
+#mapHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#93a1b8;font-size:13px;z-index:1}
+.leaflet-container{background:#0a1017;font-family:inherit}
+.leaflet-popup-content{font-family:inherit;direction:rtl}
 #load{position:fixed;inset:0;z-index:90;background:#0e1420;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
 #load h1{font-size:40px;font-weight:900}#load h1 em{color:var(--yl);font-style:normal}
 #load .bar{width:220px;height:8px;background:#ffffff1c;border-radius:5px;overflow:hidden}
@@ -272,18 +277,10 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
 </div>
 <div class="sheet" id="sheetMap">
   <header><h2>الخريطة</h2><button class="back" data-close>رجوع</button></header>
-  <p style="color:#93a1b8;font-size:13px;line-height:1.7">الخط: الحصري ← جهينة ← غطاطي ← هايبر وان. ١٦ كم في زايد وأكتوبر، ٦ مواقف، والزمن المستهدف ٢٤ دقيقة.</p>
+  <div id="map"><div id="mapHint">بنجهّز الخريطة...</div></div>
 </div>
 
-<div id="name">
-  <form id="nameForm" autocomplete="off">
-    <h2>اختار اسمك</h2>
-    <p>اسم المستخدم — حروف إنجليزي وأرقام و _ ، من 3 لـ 14</p>
-    <input id="nameI" maxlength="14" placeholder="name" dir="ltr">
-    <div class="err" id="nameE"></div>
-    <button type="submit">ابدأ اللعب</button>
-  </form>
-</div>
+
 
 <div id="res"><div class="card">
   <h2 id="resT">خلصت المشوار</h2>
@@ -295,6 +292,7 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
 
 <div id="set"><div class="card">
   <h2>الإعدادات</h2>
+  <div class="row"><span>اسمك في الترتيب</span><input id="setName" maxlength="14" style="width:130px;background:#0a1017;border:1px solid #ffffff26;border-radius:9px;color:#fff;padding:6px 8px;font-family:inherit;direction:ltr;text-align:left"></div>
   <div class="row"><span>الصوت</span><input type="checkbox" id="setSnd" checked></div>
   <div class="row"><span>الحساسية</span><input type="range" id="setSen" min="0.6" max="2" step="0.1" value="1.3"></div>
   <div class="row"><span>اهتزاز الشاشة</span><input type="checkbox" id="setShake" checked></div>
@@ -303,7 +301,8 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
 
 <div id="rot"><i>📱</i><b>لف الموبايل بالعرض</b><small>اللعبة مصممة إنك تسوق بالعرض عشان تشوف الطريق</small></div>
 
-<script src="three.min.js?v=4"></script>
-<script src="game.js?v=4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="three.min.js?v=5"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
