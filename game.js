@@ -705,8 +705,8 @@ function buildBus(){
   busParts.wheels.push(w);
  }
  /* ظل */
- const sh=new T.Mesh(new T.PlaneGeometry(W*1.4,L*1.15),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.25,depthWrite:false}));
- sh.rotation.x=-Math.PI/2;sh.position.y=.035;bus.add(sh);
+ const sh=new T.Mesh(new T.PlaneGeometry(W*1.15,L*.95),new T.MeshBasicMaterial({color:'#000',transparent:true,opacity:.13,depthWrite:false}));
+ sh.rotation.x=-Math.PI/2;sh.position.y=.04;bus.add(sh);
  /* كشاف ليلي */
  const sp=new T.SpotLight(0xffe9b8,0,70,.72,.5,1.1);sp.position.set(0,1.0,L/2-.2);sp.target.position.set(0,0,L/2+16);
  bus.add(sp);bus.add(sp.target);busParts.light=sp;
