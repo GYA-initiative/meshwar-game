@@ -203,6 +203,24 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
   #obj{width:94vw;top:62px}
   #talk{bottom:150px;font-size:13px}
 }
+@media (max-height:520px){
+  #top{padding:6px 10px}
+  #top .box{padding:4px 8px;min-width:84px}
+  #top .box b{font-size:14px}
+  #brand{padding:0}
+  #brand h1{font-size:30px}
+  #brand p{display:none}
+  #line{margin:2px auto 0;width:min(460px,92vw)}
+  #line .st i{top:-13px;width:9px;height:9px}
+  #go{margin:6px auto 0;padding:8px 14px;border-radius:12px}
+  #go b{font-size:17px}
+  #two{grid-template-columns:repeat(4,1fr);gap:6px;margin:6px auto 0;width:min(660px,94vw)}
+  #two button{padding:7px 8px;border-radius:10px}
+  #two button b{font-size:12px}
+  #two button small{font-size:9.5px}
+  #bar{margin:6px auto 10px;gap:5px}
+  #bar button{padding:6px 10px;font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -302,7 +320,7 @@ display:flex;align-items:center;justify-content:space-between;box-shadow:0 10px 
 <div id="rot"><i>📱</i><b>لف الموبايل بالعرض</b><small>اللعبة مصممة إنك تسوق بالعرض عشان تشوف الطريق</small></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="three.min.js?v=10"></script>
-<script src="game.js?v=10"></script>
+<script src="three.min.js?v=11"></script>
+<script src="game.js?v=11"></script>
 </body>
 </html>
