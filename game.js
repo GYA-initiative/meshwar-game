@@ -60,8 +60,9 @@ const GL={};
 function initGL(){
  const cv=$('gl');
  const MOB=(('ontouchstart' in window)||innerWidth<760);
- ren=new T.WebGLRenderer({canvas:cv,antialias:!MOB,powerPreference:'high-performance'});
- ren.setPixelRatio(MOB?1:Math.min(devicePixelRatio||1,2));
+ ren=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
+ GL.mob=MOB;GL.maxDpr=Math.min(devicePixelRatio||1,MOB?2:2);GL.dpr=MOB?Math.min(GL.maxDpr,1.5):GL.maxDpr;
+ ren.setPixelRatio(GL.dpr);
  ren.shadowMap.enabled=false;
  sc=new T.Scene();
  sc.background=new T.Color('#bfd7e8');
@@ -87,7 +88,7 @@ function canvasTex(w,h,draw){
  const x=c.getContext('2d');draw(x,w,h);
  const t=new T.CanvasTexture(c);
  if('colorSpace' in t&&T.SRGBColorSpace)t.colorSpace=T.SRGBColorSpace;
- t.anisotropy=4;return t;
+ t.anisotropy=4;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;return t;
 }
 const SHOP_NAMES=['بقالة الأمانة','مخبز الحاج سيد','صيدلية النور','كشري التحرير','حلاق الأسطى','موبايلات مصر','سوبر ماركت','فول وطعمية','ورشة نجارة','كوفي شوب','مكتبة الأندلس','جزارة الحاج'];
 function grain(x,w,h,amt,base){
@@ -251,7 +252,7 @@ function buildWorld(){
  rg.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  rg.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  rg.setIndex(idx);rg.computeVertexNormals();
- const atex=asphaltTex();atex.wrapS=atex.wrapT=T.RepeatWrapping;
+ const atex=asphaltTex();atex.wrapS=atex.wrapT=T.RepeatWrapping;atex.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());atex.generateMipmaps=true;atex.minFilter=T.LinearMipmapLinearFilter;atex.needsUpdate=true;
  roadMat=new T.MeshStandardMaterial({map:atex,color:'#b9bcc0',roughness:.96});
  sc.add(mark(new T.Mesh(rg,roadMat)));
  /* أرضية واسعة تحت كل حاجة */
@@ -321,7 +322,7 @@ function buildWorld(){
  const fMats=[0,1,2,3,4,5].map(k=>new T.MeshStandardMaterial({map:facadeTex(k),roughness:.94}));
  const farMat=new T.MeshStandardMaterial({map:facadeTex(1),color:'#d8d2c6',roughness:.95});
  const bGeo=new T.BoxGeometry(1,1,1);const ob=new T.Object3D();
- const nearB=blds.filter(b=>Math.abs(b.lat)<27),farB=blds.filter(b=>Math.abs(b.lat)>=27);
+ const nearB=blds.filter(b=>Math.abs(b.lat)<34),farB=blds.filter(b=>Math.abs(b.lat)>=34);
  const bm=fMats.map(m2=>new T.InstancedMesh(bGeo,m2,nearB.length));
  const farMesh=new T.InstancedMesh(bGeo,farMat,Math.max(1,farB.length));
  const bcnt=fMats.map(()=>0),colr=new T.Color();
@@ -551,7 +552,7 @@ function buildStop(st,ix){
  c2.fillStyle='#12407a';c2.fillRect(0,0,512,160);c2.strokeStyle='#ffc21a';c2.lineWidth=10;c2.strokeRect(8,8,496,144);
  c2.fillStyle='#fff';c2.textAlign='center';c2.font='bold 66px Tahoma';c2.fillText(st.name,256,88);
  c2.font='bold 30px Tahoma';c2.fillStyle='#ffc21a';c2.fillText('موقف '+st.name,256,134);
- const tex=new T.CanvasTexture(cv);tex.anisotropy=4;
+ const tex=new T.CanvasTexture(cv);tex.anisotropy=4;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;
  const sign=new T.Mesh(new T.PlaneGeometry(4.6,1.44),new T.MeshBasicMaterial({map:tex}));
  sign.position.set(0,4.6,9*side);sign.rotation.y=Math.PI;g.add(sign);
  const sign2=sign.clone();sign2.position.set(0,4.6,9*side);sign2.rotation.y=0;g.add(sign2);
@@ -1309,7 +1310,14 @@ function frame(ts){
  const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;
  fpsN++;
  if(!fpsT)fpsT=ts;
- if(ts-fpsT>=500){const f=Math.round(fpsN*1000/(ts-fpsT));fpsN=0;fpsT=ts;const el=document.getElementById('fps');if(el)el.textContent=f+' fps'}
+ if(ts-fpsT>=500){
+  const f=Math.round(fpsN*1000/(ts-fpsT));fpsN=0;fpsT=ts;
+  const el=document.getElementById('fps');if(el)el.textContent=f+' fps';
+  /* دقة تكيّفية: تنزل لو الـFPS واطي، ترجع لما يتحسن */
+  GL.fpsAvg=GL.fpsAvg?GL.fpsAvg*.6+f*.4:f;
+  if(GL.dpr>1&&GL.fpsAvg<40){GL.dpr=Math.max(1,GL.dpr-0.25);ren.setPixelRatio(GL.dpr);}
+  else if(GL.dpr<GL.maxDpr&&GL.fpsAvg>55){GL.dpr=Math.min(GL.maxDpr,GL.dpr+0.25);ren.setPixelRatio(GL.dpr);}
+ }
  if(!run){
   /* خلفية القائمة */
   menuA+=dt*.12;
