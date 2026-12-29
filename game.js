@@ -784,8 +784,8 @@ function buildBus(){
  box(W*.98,.36,.1,bodyMat,0,.64,-L/2+.03,bus);
  for(const sx of[-1,1]){
   box(.28,.58,.04,'#2b3138',sx*W*.37,.88,-L/2-.03,bus);
-  const tl=box(.22,.5,.06,lampR,sx*W*.37,.88,-L/2-.07,bus);
-  box(.26,.52,.02,new T.MeshBasicMaterial({color:'#b8231a'}),sx*W*.37,.88,-L/2-.10,bus);
+  const tl=box(.24,.52,.06,new T.MeshBasicMaterial({color:'#cc1f12'}),sx*W*.37,.88,-L/2-.06,bus);
+  box(.2,.44,.02,new T.MeshBasicMaterial({color:'#f0402a'}),sx*W*.37,.9,-L/2-.10,bus);
   busParts['tl'+(sx>0?'R':'L')]=tl;
   box(.1,.12,.03,'#e8b93a',sx*W*.37,.56,-L/2-.075,bus);
  }
