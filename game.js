@@ -518,7 +518,7 @@ function buildStreetLife(){
  }
  /* --- توك توك بشكل حقيقي (كبينة قدام + صندوق ركاب ورا + ٣ عجل) --- */
  const tukCols=['#e8b93a','#2f7a4a','#c0392b'],WH='#e9e6dc';
- for(let i=0;i<4;i++){
+ for(let i=0;i<2;i++){
   const g=new T.Group(),col=pick(tukCols),DK='#141618';
   const nose=new T.SphereGeometry(.33,12,9);nose.scale(1.08,.9,1.25);
   const roof=[];for(let k=0;k<7;k++){const a=-0.95+k*0.3167;roof.push(part(new T.BoxGeometry(.34,.05,1.95),col,0.62*Math.sin(a),0.74+0.55*Math.cos(a),-.22,0,-a));}
@@ -550,7 +550,7 @@ function buildStreetLife(){
   ]);
   const tm=new T.Mesh(gs,VCMAT);tm.castShadow=true;tm.receiveShadow=true;g.add(tm);
   g.userData.world=0;sc.add(g);
-  SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-6.2,6.2]),v:rnd(7,12)});
+  SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-13,13]),v:rnd(2,4)});
   blobAdd(g.position.x,g.position.z,1.7);
  }
  /* --- إشارات مرور عند المواقف (عمود مدمج + رأس متغيّر اللون) --- */
