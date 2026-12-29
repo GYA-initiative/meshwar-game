@@ -532,14 +532,19 @@ function buildStreetLife(){
    part(new T.BoxGeometry(.94,.34,.08),col,0,.78,-1.12,0),        /* ضهر الصندوق */
    part(new T.BoxGeometry(1.0,.3,.3),col,0,.72,1.05,0),           /* مقدمة */
    part(new T.BoxGeometry(.9,.06,.5),'#2a2a2a',0,1.02,.72,0),     /* تابلوه */
-   part(new T.BoxGeometry(1.16,.07,2.0),DK,0,1.5,-.25,0),         /* سقف/غطا */
+   part(new T.BoxGeometry(1.16,.07,1.95),col,0,1.44,-.28,0),        /* سقف/غطا */
+   part(new T.BoxGeometry(1.1,.05,1.9),'#1c1f22',0,1.39,-.28,0),   /* بطانة السقف */
+   part(new T.BoxGeometry(1.12,.12,.1),'#1c1f22',0,1.36,-1.22,0),  /* حرف ورا */
+   part(new T.BoxGeometry(.98,.26,.06),col,0,.6,-1.13,0),          /* نص الصندوق تحت */
+   part(new T.BoxGeometry(.2,.34,.1),DK,-.62,.55,-.85,0),
+   part(new T.BoxGeometry(.2,.34,.1),DK,.62,.55,-.85,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,-1.05,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,-1.05,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,.5,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,.5,0),
-   part(new T.CylinderGeometry(.26,.26,.14,10),DK,0,.3,1.02,0,Math.PI/2),
-   part(new T.CylinderGeometry(.26,.26,.14,10),DK,-.6,.3,-.85,0,Math.PI/2),
-   part(new T.CylinderGeometry(.26,.26,.14,10),DK,.6,.3,-.85,0,Math.PI/2),
+   part(new T.CylinderGeometry(.21,.21,.13,12),DK,0,.26,1.02,0,Math.PI/2),
+   part(new T.CylinderGeometry(.21,.21,.13,12),DK,-.6,.26,-.85,0,Math.PI/2),
+   part(new T.CylinderGeometry(.21,.21,.13,12),DK,.6,.26,-.85,0,Math.PI/2),
    part(new T.BoxGeometry(.5,.05,.05),'#c9ced3',0,1.05,.95,0),    /* مقود */
    part(new T.BoxGeometry(.18,.14,.08),'#fff3cf',0,.62,1.0,0)     /* كشاف */
   ]);
