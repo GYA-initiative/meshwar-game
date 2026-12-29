@@ -520,13 +520,13 @@ function buildStreetLife(){
  const tukCols=['#e8b93a','#2f7a4a','#c0392b'],WH='#e9e6dc';
  for(let i=0;i<4;i++){
   const g=new T.Group(),col=pick(tukCols),DK='#141618';
-  const nose=new T.SphereGeometry(.46,12,9);nose.scale(1.0,.95,1.5);
-  const roof=[];for(let k=0;k<7;k++){const a=-0.62+k*0.207;roof.push(part(new T.BoxGeometry(.23,.05,1.95),col,0.95*Math.sin(a),0.30+0.95*Math.cos(a),-.22,0,-a));}
+  const nose=new T.SphereGeometry(.33,12,9);nose.scale(1.08,.9,1.25);
+  const roof=[];for(let k=0;k<7;k++){const a=-0.95+k*0.3167;roof.push(part(new T.BoxGeometry(.34,.05,1.95),col,0.62*Math.sin(a),0.74+0.55*Math.cos(a),-.22,0,-a));}
   const gs=mergeColored([
    part(new T.BoxGeometry(1.02,.12,2.02),DK,0,.30,0),              /* شاسيه */
-   part(nose,col,0,.62,.92,0),                                      /* مقدمة فايبر مدورة */
-   part(new T.BoxGeometry(.8,.44,.05),'#22303f',0,1.12,.66,0),      /* إزاز قدام */
-   part(new T.BoxGeometry(.92,.06,.36),col,0,1.33,.6,0),            /* تاج الكبينة */
+   part(nose,col,0,.56,1.02,0),                                      /* مقدمة فايبر مدورة */
+   part(new T.BoxGeometry(.78,.46,.05),'#22303f',0,1.08,.72,0),      /* إزاز قدام */
+   part(new T.BoxGeometry(.8,.06,.5),col,0,1.24,.62,0),            /* تاج الكبينة */
    part(new T.BoxGeometry(.26,.16,.1),'#fff6d6',0,.66,1.28,0),      /* كشاف */
    part(new T.BoxGeometry(.5,.4,.4),'#2a2a2a',0,.72,.18,0),         /* كرسي السواق */
    part(new T.BoxGeometry(.46,.05,.05),'#c9ced3',0,1.02,.9,0),      /* مقود */
