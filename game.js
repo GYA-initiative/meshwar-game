@@ -533,7 +533,7 @@ function buildStreetLife(){
    part(new T.BoxGeometry(.5,.1,.3),'#2a2a2a',0,1.0,.98,0)
   ]);
   const tm=new T.Mesh(gs,VCMAT);tm.castShadow=true;tm.receiveShadow=true;g.add(tm);
-  g.userData.world=0;sc.add(g);
+  g.scale.set(.92,.92,.92);g.userData.world=0;sc.add(g);
   SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-6.2,6.2]),v:rnd(7,12)});
   blobAdd(g.position.x,g.position.z,1.9);
  }
@@ -697,7 +697,7 @@ function buildBus(){
  const chrome=new T.MeshStandardMaterial({color:'#cfd6dd',roughness:.26,metalness:.85});
  const tire=new T.MeshStandardMaterial({color:'#161719',roughness:.95});
  const lampW=new T.MeshStandardMaterial({color:'#fff6da',emissive:new T.Color('#ffe9a8'),emissiveIntensity:.25,roughness:.3});
- const lampR=new T.MeshStandardMaterial({color:'#a81c14',emissive:new T.Color('#ff2a18'),emissiveIntensity:.55,roughness:.4});
+ const lampR=new T.MeshStandardMaterial({color:'#a81c14',emissive:new T.Color('#ff2a18'),emissiveIntensity:1.1,roughness:.4});
  /* الشاسيه والقشرة */
  box(W,.46,L*.99,bodyMat,0,.66,0,bus);
  box(W*.99,.2,L*.99,stripeMat,0,.44,0,bus);
@@ -776,6 +776,7 @@ function buildBus(){
  for(const sx of[-1,1]){
   box(.28,.58,.04,'#2b3138',sx*W*.37,.88,-L/2-.03,bus);
   const tl=box(.22,.5,.06,lampR,sx*W*.37,.88,-L/2-.07,bus);
+  box(.26,.52,.02,new T.MeshBasicMaterial({color:'#b8231a'}),sx*W*.37,.88,-L/2-.10,bus);
   busParts['tl'+(sx>0?'R':'L')]=tl;
   box(.08,.1,.03,'#ffd9a0',sx*W*.37,.56,-L/2-.075,bus);
  }
