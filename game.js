@@ -516,26 +516,35 @@ function buildStreetLife(){
   const pl=new T.Mesh(new T.PlaneGeometry(1.9,.5),new T.MeshBasicMaterial({map:k.tx}));
   pl.position.set(k.x,k.y,k.z);pl.rotation.y=k.ry+Math.PI;pl.userData.world=1;sc.add(pl);
  }
- /* --- توك توك (كل واحد ميش واحد مدمج) --- */
+ /* --- توك توك بشكل حقيقي (كبينة قدام + صندوق ركاب ورا + ٣ عجل) --- */
  const tukCols=['#e8b93a','#2f7a4a','#c0392b'];
  for(let i=0;i<4;i++){
-  const g=new T.Group(),col=pick(tukCols);
+  const g=new T.Group(),col=pick(tukCols),DK='#141618';
   const gs=mergeColored([
-   part(new T.BoxGeometry(1.25,.72,2.15),col,0,.62,0,0),
-   part(new T.BoxGeometry(1.15,.62,1.05),col,0,1.18,.35,0),
-   part(new T.BoxGeometry(1.18,.5,.08),'#22303f',0,1.24,.92,0),
-   part(new T.BoxGeometry(1.3,.1,2.2),'#141618',0,1.62,-.05,0),
-   part(new T.BoxGeometry(.1,.5,.1),'#141618',-.6,1.35,-.9,0),
-   part(new T.BoxGeometry(.1,.5,.1),'#141618',.6,1.35,-.9,0),
-   part(new T.CylinderGeometry(.27,.27,.15,10),'#17181b',-.68,.3,.82,0,Math.PI/2),
-   part(new T.CylinderGeometry(.27,.27,.15,10),'#17181b',.68,.3,.82,0,Math.PI/2),
-   part(new T.CylinderGeometry(.27,.27,.15,10),'#17181b',0,.3,-.85,0,Math.PI/2),
-   part(new T.BoxGeometry(.5,.1,.3),'#2a2a2a',0,1.0,.98,0)
+   part(new T.BoxGeometry(1.24,.16,2.3),DK,0,.42,0,0),            /* شاسيه */
+   part(new T.BoxGeometry(1.14,.5,.72),col,0,.72,.58,0),          /* كبينة قدام */
+   part(new T.BoxGeometry(1.06,.52,.06),'#22303f',0,1.18,.88,0),  /* إزاز قدام */
+   part(new T.BoxGeometry(1.2,.1,.5),col,0,1.34,.62,0),           /* سقف الكبينة */
+   part(new T.BoxGeometry(.52,.42,.42),'#2a2a2a',0,.72,.18,0),    /* كرسي السواق */
+   part(new T.BoxGeometry(.94,.36,.52),'#7a2c2c',0,.78,-.72,0),   /* كنبة الركاب */
+   part(new T.BoxGeometry(.07,.52,1.32),col,-.6,.86,-.46,0),      /* جنب شمال */
+   part(new T.BoxGeometry(.07,.52,1.32),col,.6,.86,-.46,0),       /* جنب يمين */
+   part(new T.BoxGeometry(.94,.52,.08),col,0,.86,-1.12,0),        /* ضهر الصندوق */
+   part(new T.BoxGeometry(1.28,.08,2.15),DK,0,1.58,-.2,0),        /* سقف/غطا */
+   part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,-1.05,0),
+   part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,-1.05,0),
+   part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,.5,0),
+   part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,.5,0),
+   part(new T.CylinderGeometry(.26,.26,.14,10),DK,0,.3,1.02,0,Math.PI/2),
+   part(new T.CylinderGeometry(.26,.26,.14,10),DK,-.6,.3,-.85,0,Math.PI/2),
+   part(new T.CylinderGeometry(.26,.26,.14,10),DK,.6,.3,-.85,0,Math.PI/2),
+   part(new T.BoxGeometry(.5,.05,.05),'#c9ced3',0,1.05,.95,0),    /* مقود */
+   part(new T.BoxGeometry(.18,.14,.08),'#fff3cf',0,.62,1.0,0)     /* كشاف */
   ]);
   const tm=new T.Mesh(gs,VCMAT);tm.castShadow=true;tm.receiveShadow=true;g.add(tm);
-  g.scale.set(.92,.92,.92);g.userData.world=0;sc.add(g);
+  g.userData.world=0;sc.add(g);
   SL.tuk.push({m:g,s:rnd(80,PATH.len-80),lat:pick([-6.2,6.2]),v:rnd(7,12)});
-  blobAdd(g.position.x,g.position.z,1.9);
+  blobAdd(g.position.x,g.position.z,1.7);
  }
  /* --- إشارات مرور عند المواقف (عمود مدمج + رأس متغيّر اللون) --- */
  {const sp2=[];
