@@ -527,10 +527,12 @@ function buildStreetLife(){
    part(new T.BoxGeometry(1.2,.1,.5),col,0,1.34,.62,0),           /* سقف الكبينة */
    part(new T.BoxGeometry(.52,.42,.42),'#2a2a2a',0,.72,.18,0),    /* كرسي السواق */
    part(new T.BoxGeometry(.94,.36,.52),'#7a2c2c',0,.78,-.72,0),   /* كنبة الركاب */
-   part(new T.BoxGeometry(.07,.52,1.32),col,-.6,.86,-.46,0),      /* جنب شمال */
-   part(new T.BoxGeometry(.07,.52,1.32),col,.6,.86,-.46,0),       /* جنب يمين */
-   part(new T.BoxGeometry(.94,.52,.08),col,0,.86,-1.12,0),        /* ضهر الصندوق */
-   part(new T.BoxGeometry(1.28,.08,2.15),DK,0,1.58,-.2,0),        /* سقف/غطا */
+   part(new T.BoxGeometry(.07,.34,1.32),col,-.6,.78,-.46,0),      /* جنب شمال */
+   part(new T.BoxGeometry(.07,.34,1.32),col,.6,.78,-.46,0),       /* جنب يمين */
+   part(new T.BoxGeometry(.94,.34,.08),col,0,.78,-1.12,0),        /* ضهر الصندوق */
+   part(new T.BoxGeometry(1.0,.3,.3),col,0,.72,1.05,0),           /* مقدمة */
+   part(new T.BoxGeometry(.9,.06,.5),'#2a2a2a',0,1.02,.72,0),     /* تابلوه */
+   part(new T.BoxGeometry(1.16,.07,2.0),DK,0,1.5,-.25,0),         /* سقف/غطا */
    part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,-1.05,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,-1.05,0),
    part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,.5,0),
