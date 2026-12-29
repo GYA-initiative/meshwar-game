@@ -517,36 +517,36 @@ function buildStreetLife(){
   pl.position.set(k.x,k.y,k.z);pl.rotation.y=k.ry+Math.PI;pl.userData.world=1;sc.add(pl);
  }
  /* --- توك توك بشكل حقيقي (كبينة قدام + صندوق ركاب ورا + ٣ عجل) --- */
- const tukCols=['#e8b93a','#2f7a4a','#c0392b'];
+ const tukCols=['#e8b93a','#2f7a4a','#c0392b'],WH='#e9e6dc';
  for(let i=0;i<4;i++){
   const g=new T.Group(),col=pick(tukCols),DK='#141618';
+  const nose=new T.SphereGeometry(.46,12,9);nose.scale(1.0,.95,1.5);
+  const roof=[];for(let k=0;k<7;k++){const a=-0.62+k*0.207;roof.push(part(new T.BoxGeometry(.23,.05,1.95),col,0.95*Math.sin(a),0.30+0.95*Math.cos(a),-.22,0,-a));}
   const gs=mergeColored([
-   part(new T.BoxGeometry(1.24,.16,2.3),DK,0,.42,0,0),            /* شاسيه */
-   part(new T.BoxGeometry(1.14,.5,.72),col,0,.72,.58,0),          /* كبينة قدام */
-   part(new T.BoxGeometry(1.06,.52,.06),'#22303f',0,1.18,.88,0),  /* إزاز قدام */
-   part(new T.BoxGeometry(1.2,.1,.5),col,0,1.34,.62,0),           /* سقف الكبينة */
-   part(new T.BoxGeometry(.52,.42,.42),'#2a2a2a',0,.72,.18,0),    /* كرسي السواق */
-   part(new T.BoxGeometry(.94,.36,.52),'#7a2c2c',0,.78,-.72,0),   /* كنبة الركاب */
-   part(new T.BoxGeometry(.07,.34,1.32),col,-.6,.78,-.46,0),      /* جنب شمال */
-   part(new T.BoxGeometry(.07,.34,1.32),col,.6,.78,-.46,0),       /* جنب يمين */
-   part(new T.BoxGeometry(.94,.34,.08),col,0,.78,-1.12,0),        /* ضهر الصندوق */
-   part(new T.BoxGeometry(1.0,.3,.3),col,0,.72,1.05,0),           /* مقدمة */
-   part(new T.BoxGeometry(.9,.06,.5),'#2a2a2a',0,1.02,.72,0),     /* تابلوه */
-   part(new T.BoxGeometry(1.16,.07,1.95),col,0,1.44,-.28,0),        /* سقف/غطا */
-   part(new T.BoxGeometry(1.1,.05,1.9),'#1c1f22',0,1.39,-.28,0),   /* بطانة السقف */
-   part(new T.BoxGeometry(1.12,.12,.1),'#1c1f22',0,1.36,-1.22,0),  /* حرف ورا */
-   part(new T.BoxGeometry(.98,.26,.06),col,0,.6,-1.13,0),          /* نص الصندوق تحت */
-   part(new T.BoxGeometry(.2,.34,.1),DK,-.62,.55,-.85,0),
-   part(new T.BoxGeometry(.2,.34,.1),DK,.62,.55,-.85,0),
-   part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,-1.05,0),
-   part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,-1.05,0),
-   part(new T.BoxGeometry(.06,.62,.06),DK,-.58,1.22,.5,0),
-   part(new T.BoxGeometry(.06,.62,.06),DK,.58,1.22,.5,0),
-   part(new T.CylinderGeometry(.21,.21,.13,12),DK,0,.26,1.02,0,Math.PI/2),
-   part(new T.CylinderGeometry(.21,.21,.13,12),DK,-.6,.26,-.85,0,Math.PI/2),
-   part(new T.CylinderGeometry(.21,.21,.13,12),DK,.6,.26,-.85,0,Math.PI/2),
-   part(new T.BoxGeometry(.5,.05,.05),'#c9ced3',0,1.05,.95,0),    /* مقود */
-   part(new T.BoxGeometry(.18,.14,.08),'#fff3cf',0,.62,1.0,0)     /* كشاف */
+   part(new T.BoxGeometry(1.02,.12,2.02),DK,0,.30,0),              /* شاسيه */
+   part(nose,col,0,.62,.92,0),                                      /* مقدمة فايبر مدورة */
+   part(new T.BoxGeometry(.8,.44,.05),'#22303f',0,1.12,.66,0),      /* إزاز قدام */
+   part(new T.BoxGeometry(.92,.06,.36),col,0,1.33,.6,0),            /* تاج الكبينة */
+   part(new T.BoxGeometry(.26,.16,.1),'#fff6d6',0,.66,1.28,0),      /* كشاف */
+   part(new T.BoxGeometry(.5,.4,.4),'#2a2a2a',0,.72,.18,0),         /* كرسي السواق */
+   part(new T.BoxGeometry(.46,.05,.05),'#c9ced3',0,1.02,.9,0),      /* مقود */
+   part(new T.BoxGeometry(.96,.34,.06),col,0,.86,.02,0),            /* حاجز الكابينة */
+   part(new T.BoxGeometry(.98,.1,.92),'#6b5a45',0,.55,-.62,0),      /* أرضية الركاب */
+   part(new T.BoxGeometry(.9,.34,.5),'#7a2c2c',0,.76,-.98,0),       /* كنبة الركاب */
+   part(new T.BoxGeometry(.06,.5,1.5),col,-.5,.72,-.5,0),           /* جنب شمال */
+   part(new T.BoxGeometry(.06,.5,1.5),col,.5,.72,-.5,0),            /* جنب يمين */
+   part(new T.BoxGeometry(.07,.07,1.5),WH,-.53,.93,-.5,0),          /* شرايط */
+   part(new T.BoxGeometry(.07,.07,1.5),WH,.53,.93,-.5,0),
+   part(new T.BoxGeometry(.98,.5,.06),col,0,.72,-1.26,0),           /* ضهر الصندوق */
+   part(new T.BoxGeometry(.9,.2,.05),'#3a3f45',0,.98,-1.28,0),      /* فتحة ورا */
+   part(new T.BoxGeometry(.94,.16,.1),'#2f4a6b',0,1.16,-1.24,0),    /* ستارة/قماش */
+   ...roof,
+   part(new T.CylinderGeometry(.2,.2,.12,12),DK,0,.22,1.02,0,Math.PI/2),
+   part(new T.CylinderGeometry(.2,.2,.12,12),DK,-.52,.22,-.8,0,Math.PI/2),
+   part(new T.CylinderGeometry(.2,.2,.12,12),DK,.52,.22,-.8,0,Math.PI/2),
+   part(new T.CylinderGeometry(.27,.27,.16,10,1,true,0,Math.PI),DK,-.52,.22,-.8,0,Math.PI/2),
+   part(new T.CylinderGeometry(.27,.27,.16,10,1,true,0,Math.PI),DK,.52,.22,-.8,0,Math.PI/2),
+   part(new T.BoxGeometry(.24,.22,.4),DK,0,.34,1.02,0)              /* رفرف قدام */
   ]);
   const tm=new T.Mesh(gs,VCMAT);tm.castShadow=true;tm.receiveShadow=true;g.add(tm);
   g.userData.world=0;sc.add(g);
