@@ -1107,13 +1107,13 @@ function paxTalk(kind,hot){
 }
 /* ---------------- أرقام طايرة + حركة الركاب + الشمس ---------------- */
 const _fv=new T.Vector3(),_busTopV=new T.Vector3();
-function _busTop(){return _busTopV.set(bus?bus.position.x:0,2.9,bus?bus.position.z:0)}
+function _busTop(){return _busTopV.set(bus?bus.position.x:0,3.4,bus?bus.position.z:0)}
 const FLT={box:null,list:[]};
 function floatText(txt,col,p){
  if(!FLT.box){
   FLT.box=document.createElement('div');FLT.box.id='floats';document.body.appendChild(FLT.box);
   const st=document.createElement('style');
-  st.textContent='#floats{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}#floats i{position:absolute;left:0;top:0;font:800 20px/1 system-ui,-apple-system,sans-serif;text-shadow:0 2px 6px #000c,0 0 2px #000;will-change:transform,opacity;white-space:nowrap}';
+  st.textContent='#floats{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}#floats i{position:absolute;left:0;top:0;font:900 26px/1 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:12px;background:rgba(8,14,20,.62);box-shadow:0 4px 14px #0007;text-shadow:0 2px 6px #000c;will-change:transform,opacity;white-space:nowrap}';
   document.head.appendChild(st);
  }
  const d=document.createElement('i');d.textContent=txt;d.style.color=col||'#ffd34d';
@@ -1176,7 +1176,9 @@ function sunStep(dt){
  if(GL.gnd)GL.gnd.material.color.setHex(lampOn?0x1d232c:0xd6d0b4);
  const tm=Math.floor(TOD.t*1440);
  if(tm!==todMin){todMin=tm;const hh=String(Math.floor(tm/60)).padStart(2,'0'),mm=String(tm%60).padStart(2,'0');
-  const el=document.getElementById('time');if(el)el.textContent='⏱ '+hh+':'+mm;
+  let el=document.getElementById('tod');
+  if(!el&&document.getElementById('hud')){el=document.createElement('div');el.className='chip';el.id='tod';document.getElementById('hud').appendChild(el)}
+  if(el)el.textContent='⏰ '+hh+':'+mm;
   const bn=document.getElementById('bnight');if(bn)bn.textContent=lampOn?'☀️':'🌙';}
 }
 
