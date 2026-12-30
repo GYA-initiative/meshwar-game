@@ -1220,6 +1220,7 @@ function showCine(txt){
 }
 function endRun(win){
  if(S.fin)return;S.fin=true;run=false;document.body.classList.remove('play');
+ if(FLT.list.length){FLT.list.forEach(f=>f.d.remove());FLT.list.length=0}
  $('cine').classList.remove('on');
  const total=Math.round(S.money);
  G.w+=total;G.dm=clamp(Math.round(S.dmg+S.combo*0),0,100);
