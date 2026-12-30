@@ -714,6 +714,7 @@ function buildBus(){
  const tire=new T.MeshStandardMaterial({color:'#161719',roughness:.95});
  const lampW=new T.MeshStandardMaterial({color:'#fff6da',emissive:new T.Color('#ffe9a8'),emissiveIntensity:.25,roughness:.3});
  const lampR=new T.MeshStandardMaterial({color:'#c41d15',emissive:new T.Color('#ff3a24'),emissiveIntensity:.35,roughness:.5});
+ GL.lampW=lampW;GL.lampR=lampR;
  /* الشاسيه والقشرة */
  box(W,.46,L*.99,bodyMat,0,.66,0,bus);
  box(W*.99,.2,L*.99,stripeMat,0,.44,0,bus);
@@ -1174,11 +1175,14 @@ function sunStep(dt){
  for(const k of['hlL','hlR'])if(busParts[k])busParts[k].material.emissiveIntensity=lampOn?1.4:.25;
  for(const k of['tlL','tlR'])if(busParts[k])busParts[k].material.emissiveIntensity=lampOn?1.0:.2;
  if(GL.gnd)GL.gnd.material.color.setHex(lampOn?0x1d232c:0xd6d0b4);
+ if(GL.lampW)GL.lampW.emissiveIntensity=lampOn?1.5:.25;
+ if(GL.lampR)GL.lampR.emissiveIntensity=lampOn?1.2:.2;
+ if(GL.signMats)for(const sm of GL.signMats)sm.emissiveIntensity=lampOn?.75:.12;
  const tm=Math.floor(TOD.t*1440);
  if(tm!==todMin){todMin=tm;const hh=String(Math.floor(tm/60)).padStart(2,'0'),mm=String(tm%60).padStart(2,'0');
   let el=document.getElementById('tod');
   if(!el&&document.getElementById('hud')){el=document.createElement('div');el.className='chip';el.id='tod';document.getElementById('hud').appendChild(el)}
-  if(el)el.textContent='⏰ '+hh+':'+mm;
+  if(el)el.textContent=(lampOn?'🌙 ':'☀️ ')+hh+':'+mm;
   const bn=document.getElementById('bnight');if(bn)bn.textContent=lampOn?'☀️':'🌙';}
 }
 
